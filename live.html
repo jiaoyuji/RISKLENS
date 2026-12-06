@@ -545,6 +545,7 @@ function handoff(){
     return;
   }
   localStorage.setItem('risklens_clues_v1',JSON.stringify(pack));
+  sessionStorage.setItem('risklens_handoff','1');   /* 一次性标记：主站据此才自动跳报告页 */
   btn.textContent='已带回 ✓';
   setTimeout(()=>{location.href='index.html#live';},500);
 }

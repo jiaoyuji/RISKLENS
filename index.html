@@ -1704,14 +1704,43 @@ function renderLiveClues(){
   }
   checkDemoWarn();
   syncTopBanner(pack);
-  /* 带回后落地：用包回填报告头 + 直接跳报告页滚到顶部横幅，用户不再看到空表单 */
+  /* 落地策略：仅「从 live 带回」这一跳才自动进报告页；普通进站（含评委首次打开）
+     一律留在录入页，顶部只给一条可忽略的「查看上次报告」入口，绝不强行跳转 */
   if(pack.obj&&pack.obj.name){
     applyPackToHeader(pack.obj,pack);
     document.getElementById('tabbar').style.display='flex';
-    go('p-risk');
-    document.querySelectorAll('#tabbar .t').forEach(t=>t.classList.toggle('on',t.dataset.t==='p-risk'));
-    document.querySelector('.viewport').scrollTop=0;
+    const fromHandoff=sessionStorage.getItem('risklens_handoff')==='1'||location.hash==='#live';
+    sessionStorage.removeItem('risklens_handoff');
+    if(fromHandoff){
+      go('p-risk');
+      document.querySelectorAll('#tabbar .t').forEach(t=>t.classList.toggle('on',t.dataset.t==='p-risk'));
+      document.querySelector('.viewport').scrollTop=0;
+    }else{
+      showResumeBar(pack);
+    }
   }
+}
+/* 进站时已有历史研判包（非本次带回）：不打断录入流程，只在表单页顶部给恢复入口 */
+function showResumeBar(pack){
+  const old=document.getElementById('resumeBar');if(old)old.remove();
+  const usable=pack.steps?pack.steps.usable:(pack.clues||[]).length;
+  const bar=document.createElement('div');
+  bar.id='resumeBar';
+  bar.className='demo-banner';
+  bar.style.cssText='background:#F0F6FE;border-color:#CBE0FA;margin:0 0 10px';
+  bar.innerHTML='<i style="background:var(--blue)"></i><div><b>检测到上次的研判报告</b> · '+
+    escLive((pack.obj&&pack.obj.name)||'')+' · 可用 '+usable+' 条 · '+
+    '<span style="cursor:pointer;text-decoration:underline" onclick="resumePackView()">查看报告 ›</span> · '+
+    '<span style="cursor:pointer;text-decoration:underline" onclick="restoreCurated()">清除并恢复演示</span></div></div>';
+  const form=document.getElementById('p-form');
+  if(form)form.insertBefore(bar,form.firstChild);
+}
+function resumePackView(){
+  const b=document.getElementById('resumeBar');if(b)b.remove();
+  go('p-risk');
+  document.getElementById('tabbar').style.display='flex';
+  document.querySelectorAll('#tabbar .t').forEach(t=>t.classList.toggle('on',t.dataset.t==='p-risk'));
+  document.querySelector('.viewport').scrollTop=0;
 }
 /* 真实模式清单：由包的「未覆盖 / 待观察」维度自动生成 4–6 条通用核验项；
    认证词按类目取，演示模式的固定 9 项仅在演示态出现（标题标「演示案例」） */

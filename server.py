@@ -4,10 +4,10 @@
 职责：
     - 托管主站静态文件（index.html / live.html / materials 等）
     - /api/search、/api/quota：封装知乎官方 CLI 的只读能力，现场可验证真实调用
-      凭证只存服务端（环境变量优先，回退沙箱内受限文件），前端不持有 Token
+      凭证只存服务端环境变量（本地运行 / 部署时通过 ZHIHU_ACCESS_SECRET 注入），前端不持有 Token
 
 运行：
-    ZHIHU_ACCESS_SECRET=<secret> python3 server.py        # 本地
+    ZHIHU_ACCESS_SECRET=<secret> python3 server.py        # 本地（凭证经环境变量注入）
     PORT=$PORT python3 server.py                          # 部署形态（监听 $PORT / 0.0.0.0）
 """
 import json
@@ -16,10 +16,8 @@ import subprocess
 
 from flask import Flask, jsonify, request, send_from_directory
 
-CLI = os.environ.get("ZHIHU_CLI", "/root/.local/share/zhihu-cli/current/zhihu-cli")
+CLI = os.environ.get("ZHIHU_CLI", "zhihu-cli")
 BASE = os.path.dirname(os.path.abspath(__file__))
-# 凭证回退来源（沙箱内、站点目录之外，不可被 HTTP 访问）
-SECRET_FILE = "/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1d70-07ab7bdb7000/zhihu_secret.txt"
 PORT = int(os.environ.get("PORT", 5055))
 
 app = Flask(__name__)
@@ -27,14 +25,14 @@ app = Flask(__name__)
 
 def zhihu_env():
     env = dict(os.environ)
-    if not env.get("ZHIHU_ACCESS_SECRET") and os.path.exists(SECRET_FILE):
-        env["ZHIHU_ACCESS_SECRET"] = open(SECRET_FILE).read().strip()
+    if not env.get("ZHIHU_ACCESS_SECRET"):
+        return None
     return env
 
 
 def run_cli(args, timeout=90):
     env = zhihu_env()
-    if not env.get("ZHIHU_ACCESS_SECRET"):
+    if not env or not env.get("ZHIHU_ACCESS_SECRET"):
         return None, "服务端未配置 ZHIHU_ACCESS_SECRET 环境变量（凭证不进前端、不进代码库）"
     try:
         p = subprocess.run([CLI] + args, capture_output=True, text=True, timeout=timeout, env=env)
