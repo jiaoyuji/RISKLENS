@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>选品风险研判助手 · 备货前的公开经验调研工具</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F3F5F8;
+  --card:#FFFFFF;
+  --line:#E8EBF0;
+  --line2:#DDE2EA;
+  --ink:#1F2329;
+  --ink2:#4E5969;
+  --ink3:#86909C;
+  --ink4:#B4BCC8;
+  --blue:#056DE8;
+  --blue-l:#EBF3FE;
+  --green:#16A34A;
+  --green-l:#EAF7EF;
+  --orange:#E2780C;
+  --orange-l:#FDF3E7;
+  --red:#D8342C;
+  --red-l:#FCECEB;
+  --purple:#7C4DFF;
+  --purple-l:#F1ECFE;
+  --radius:14px;
+}
+html,body{height:100%}
+body{
+  background:#E9EDF3;
+  background:radial-gradient(800px 500px at 20% 10%,#DCE7F5,transparent 60%),#E9EDF3;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:28px 20px;
+}
+.stage{display:flex;align-items:center;gap:72px;max-width:1120px}
+.intro{width:330px;flex-shrink:0}
+.intro .brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.intro .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#056DE8,#3B8BFF);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(5,109,232,.3)}
+.intro .mark svg{width:21px;height:21px}
+.intro .bn{font-size:19px;font-weight:700}
+.intro .bn span{display:block;font-size:10.5px;color:#86909C;font-weight:500;letter-spacing:1.2px;margin-top:2px}
+.intro h1{font-size:26px;line-height:1.45;font-weight:700;margin-bottom:14px;letter-spacing:-.3px}
+.intro h1 em{font-style:normal;color:var(--blue)}
+.intro p{font-size:13px;line-height:1.85;color:#4E5969;margin-bottom:22px}
+.intro ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.intro li{display:flex;gap:9px;font-size:12px;color:#4E5969;line-height:1.65}
+.intro li i{width:5px;height:5px;border-radius:50%;background:var(--blue);margin-top:7px;flex-shrink:0}
+.intro .hint{display:inline-flex;font-size:11px;color:#86909C;border:1px dashed #C9D2DE;border-radius:9px;padding:8px 12px}
+.intro .hint b{color:var(--blue);font-weight:600}
+
+/* ============ 手机壳 ============ */
+.phone{
+  width:392px;height:844px;flex-shrink:0;position:relative;
+  background:var(--bg);border-radius:44px;
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 0 0 9px #17191D,0 0 0 10px #C6CDD8,0 40px 90px rgba(30,40,60,.35);
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:112px;height:26px;background:#111;border-radius:16px;z-index:60}
+.statusbar{height:46px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-size:12.5px;font-weight:600;z-index:50}
+.sb-r{display:flex;align-items:center;gap:5px}
+.bars{display:flex;align-items:flex-end;gap:1.5px}
+.bars i{width:2.5px;border-radius:1px;background:var(--ink);display:block}
+.bars i:nth-child(1){height:3px}.bars i:nth-child(2){height:5px}.bars i:nth-child(3){height:7px}.bars i:nth-child(4){height:9px}
+.batt{width:20px;height:10px;border:1.2px solid rgba(31,35,41,.5);border-radius:3px;position:relative;padding:1.4px}
+.batt::after{content:"";position:absolute;right:-3.4px;top:3px;width:1.6px;height:4px;background:rgba(31,35,41,.5);border-radius:0 1px 1px 0}
+.batt div{height:100%;width:78%;background:var(--ink);border-radius:1px}
+
+.viewport{flex:1;position:relative;overflow:hidden}
+
+/* ============ 页面容器 ============ */
+.page{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  padding:6px 16px 20px;
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .28s ease,transform .28s ease;
+  scrollbar-width:none;
+}
+.page::-webkit-scrollbar{display:none}
+.page.active{opacity:1;pointer-events:auto;transform:none}
+
+/* ============ 顶栏 ============ */
+.topbar{display:flex;align-items:center;gap:10px;padding:8px 2px 14px}
+.topbar .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#056DE8,#3B8BFF);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(5,109,232,.28)}
+.topbar .logo svg{width:16px;height:16px}
+.topbar .tt{font-size:15px;font-weight:700}
+.topbar .tt small{display:block;font-size:9.5px;color:var(--ink3);font-weight:500;letter-spacing:.6px}
+.topbar .sp{flex:1}
+
+/* ============ 通用 ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:11px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.sec-h h3{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.sec-h h3::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--blue)}
+.sec-h span{font-size:11px;color:var(--ink3)}
+.chip{font-size:10px;padding:2.5px 7px;border-radius:6px;background:#F2F4F7;color:var(--ink2);border:1px solid transparent;line-height:1.5;min-width:0}
+.chip.blue{background:var(--blue-l);color:var(--blue)}
+.chip.green{background:var(--green-l);color:var(--green)}
+.chip.orange{background:var(--orange-l);color:var(--orange)}
+.chip.red{background:var(--red-l);color:var(--red)}
+.chip.purple{background:var(--purple-l);color:var(--purple)}
+.chip.outline{background:#fff;border-color:var(--line2);color:var(--ink3)}
+
+/* ============ 边界提示 ============ */
+.boundary{
+  display:flex;gap:8px;align-items:flex-start;
+  background:#FFF8EC;border:1px solid #F3E3C2;color:#8A6A2F;
+  border-radius:11px;padding:10px 12px;font-size:10.5px;line-height:1.65;margin-bottom:12px;
+}
+.demo-banner{
+  display:flex;align-items:center;gap:6px;
+  background:#F2F4F7;border:1px dashed var(--line2);color:var(--ink3);
+  font-size:10px;padding:7px 11px;border-radius:9px;margin-bottom:12px;line-height:1.5;
+}
+.demo-banner i{width:5px;height:5px;border-radius:50%;background:var(--orange);flex-shrink:0}
+.demo-banner b{color:var(--ink2);font-weight:600}
+.boundary svg{width:13px;height:13px;flex-shrink:0;margin-top:1.5px}
+.boundary b{font-weight:600}
+
+/* ============ 使用须知弹层 ============ */
+.mask{
+  position:absolute;inset:0;z-index:80;background:rgba(18,22,30,.48);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;pointer-events:none;transition:.3s;
+}
+.mask.show{opacity:1;pointer-events:auto}
+.notice{
+  background:#fff;border-radius:16px;width:100%;max-height:92%;overflow-y:auto;
+  padding:17px 16px 14px;box-shadow:0 24px 70px rgba(10,15,25,.3);
+  transform:translateY(14px) scale(.98);transition:.32s cubic-bezier(.22,1,.36,1);
+  scrollbar-width:none;
+}
+.notice::-webkit-scrollbar{display:none}
+.mask.show .notice{transform:none}
+.notice h2{font-size:16px;font-weight:700;margin-bottom:9px}
+.notice .lead{font-size:11.5px;line-height:1.65;color:var(--ink2);margin-bottom:10px}
+.notice ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:11px}
+.notice ul li{
+  position:relative;padding-left:14px;font-size:11px;line-height:1.6;color:var(--ink2);
+}
+.notice ul li::before{content:"";position:absolute;left:2px;top:8.5px;width:4px;height:4px;border-radius:50%;background:var(--ink4)}
+.notice .trust{background:linear-gradient(160deg,#EDF3FF 0%,#F8FAFF 100%);border:1px solid #D9E5FB;border-radius:12px;padding:11px 12px 12px;margin-bottom:10px}
+.notice .trust .tt{font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:7px}
+.notice .trust ul{gap:6px;margin-bottom:0}
+.notice .trust ul li::before{background:var(--blue)}
+.notice .trust li b{color:var(--ink);font-weight:650;margin-right:4px}
+.notice .bt{font-size:13px;font-weight:700;margin-bottom:6px}
+.notice .hr{height:1px;background:var(--line);margin:0 0 10px}
+.notice .ck-t{font-size:13px;font-weight:700;margin-bottom:5px}
+.notice .ck-d{font-size:10.5px;color:var(--ink3);line-height:1.6;margin-bottom:10px}
+.quiz{margin-bottom:10px}
+.quiz .q{font-size:12px;font-weight:650;line-height:1.6;margin-bottom:8px}
+.quiz .q em{font-style:normal;color:var(--blue);margin-right:3px}
+.opt{
+  display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;
+  padding:7.5px 10px;margin-bottom:6px;cursor:pointer;transition:.18s;font-size:11px;line-height:1.55;color:var(--ink2);
+}
+.opt .rd{
+  width:15px;height:15px;border-radius:50%;border:1.6px solid var(--line2);flex-shrink:0;margin-top:1.5px;
+  position:relative;transition:.18s;
+}
+.opt.sel .rd{border-color:var(--blue)}
+.opt.sel .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
+.opt.right{border-color:#BBE3C8;background:var(--green-l)}
+.opt.right .rd{border-color:var(--green)}
+.opt.right .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--green)}
+.opt.wrong{border-color:#F0C6C2;background:var(--red-l);animation:shake .3s}
+.opt.wrong .rd{border-color:var(--red)}
+.opt.wrong .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--red)}
+.opt.lock{pointer-events:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.quiz .fb{font-size:10px;color:var(--red);margin:-3px 0 7px;display:none}
+.quiz .fb.show{display:block}
+.notice .prog{text-align:right;font-size:10px;color:var(--ink3);margin-bottom:11px;font-variant-numeric:tabular-nums}
+.notice .full{display:none;background:#F7F8FA;border-radius:10px;padding:11px 12px;margin-bottom:13px}
+.notice .full.open{display:block}
+.notice .full p{font-size:10.5px;line-height:1.8;color:var(--ink3);margin-bottom:6px}
+.notice .full p:last-child{margin-bottom:0}
+.notice .full b{color:var(--ink2);font-weight:600}
+.notice .btn:disabled{background:#D6DDE8;box-shadow:none;cursor:not-allowed}
+.notice .link{display:block;text-align:center;font-size:11.5px;color:var(--ink3);margin-top:11px;cursor:pointer;font-weight:550}
+.notice .link:active{color:var(--blue)}
+.decl-link{display:inline-block;font-size:10.5px;color:var(--blue);font-weight:600;cursor:pointer;margin-top:5px}
+
+/* ============ 录入页 ============ */
+.form-hero{background:linear-gradient(150deg,#0E3A7B,#056DE8 70%,#3B8BFF);border-radius:18px;padding:18px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.form-hero::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-60px;top:-70px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.form-hero h2{font-size:17px;font-weight:700;margin-bottom:7px;position:relative;z-index:2}
+.form-hero p{font-size:11.5px;line-height:1.75;color:rgba(255,255,255,.85);position:relative;z-index:2}
+.fgroup{margin-bottom:4px}
+.fgroup .lb{font-size:12px;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.fgroup .lb .req{color:var(--red);font-size:11px}
+.fgroup .lb .opt{font-size:9.5px;color:var(--ink4);font-weight:400}
+.fgroup input[type=text],.fgroup textarea,.fgroup select{
+  width:100%;border:1px solid var(--line2);border-radius:10px;background:#FBFCFD;
+  padding:10px 12px;font-size:12.5px;font-family:inherit;color:var(--ink);outline:none;transition:.2s;
+}
+.fgroup input:focus,.fgroup textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(5,109,232,.08)}
+.fgroup textarea{resize:none;line-height:1.6}
+.fgroup .tip{font-size:10px;color:var(--ink4);margin-top:5px;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:7px}
+.seg button{
+  border:1px solid var(--line2);background:#FBFCFD;border-radius:9px;padding:8px 13px;
+  font-size:12px;font-family:inherit;color:var(--ink2);cursor:pointer;transition:.18s;font-weight:500;
+}
+.seg button.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn{
+  width:100%;height:44px;border-radius:12px;border:none;font-family:inherit;
+  font-size:13.5px;font-weight:650;cursor:pointer;transition:.2s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:linear-gradient(135deg,#056DE8,#2E86F0);color:#fff;box-shadow:0 8px 20px rgba(5,109,232,.3)}
+.btn.ghost{background:#fff;border:1px solid var(--line2);color:var(--ink2)}
+.demo-link{
+  width:100%;text-align:center;font-size:11.5px;color:var(--blue);cursor:pointer;
+  padding:11px 0 4px;font-weight:550;
+}
+.optional-head{display:flex;align-items:center;gap:8px;margin:16px 2px 10px;font-size:11.5px;color:var(--ink3);cursor:pointer}
+.optional-head::before,.optional-head::after{content:"";flex:1;height:1px;background:var(--line)}
+.optional-head svg{width:12px;height:12px;transition:.25s}
+.optional-head.open svg{transform:rotate(180deg)}
+#optBox{display:none}
+#optBox.open{display:block}
+
+/* ============ 检索中 ============ */
+.loading-box{text-align:center;padding:56px 20px 30px}
+.spin{
+  width:52px;height:52px;margin:0 auto 20px;border-radius:50%;
+  border:3px solid var(--blue-l);border-top-color:var(--blue);
+  animation:rot 1s linear infinite;
+}
+@keyframes rot{to{transform:rotate(360deg)}}
+.loading-box h2{font-size:16px;font-weight:700;margin-bottom:22px}
+.lstep{
+  display:flex;gap:11px;align-items:flex-start;text-align:left;
+  max-width:250px;margin:0 auto 15px;opacity:.35;transition:.3s;
+}
+.lstep.on{opacity:1}
+.lstep .ic{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  border:1.6px solid var(--line2);display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:#fff;transition:.3s;
+}
+.lstep.on .ic{border-color:var(--blue);background:var(--blue)}
+.lstep.done .ic{border-color:var(--green);background:var(--green)}
+.lstep .tx b{font-size:12.5px;font-weight:600;display:block}
+.lstep .tx span{font-size:10.5px;color:var(--ink3);line-height:1.5;display:block;margin-top:2px}
+
+/* ============ 报告页 ============ */
+.report-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.report-head .th-ic{width:44px;height:44px;border-radius:13px;background:var(--blue-l);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.report-head .th-ic svg{width:22px;height:22px}
+.report-head h2{font-size:16px;font-weight:700;line-height:1.4}
+.report-head .meta{font-size:10.5px;color:var(--ink3);margin-top:3px;line-height:1.5}
+.report-head .meta b{color:var(--ink2);font-weight:600}
+
+/* 结论条 */
+.verdict{
+  border-radius:14px;padding:14px 15px;margin-bottom:11px;color:#fff;
+  background:linear-gradient(140deg,#C2410C,#E2780C);position:relative;overflow:hidden;
+}
+.verdict::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-50px;top:-60px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}
+.verdict .k{font-size:10px;letter-spacing:1px;opacity:.85;margin-bottom:5px}
+.verdict .v{font-size:15.5px;font-weight:700;margin-bottom:6px;line-height:1.5;position:relative;z-index:2}
+.verdict .d{font-size:11px;line-height:1.7;opacity:.92;position:relative;z-index:2}
+.verdict .d b{font-weight:650}
+
+/* 风险维度面板 */
+.risk-panel{display:flex;flex-direction:column;gap:8px}
+.risk-row{
+  background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s;
+}
+.risk-row:active{transform:scale(.99)}
+.risk-row .head{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.risk-row .head .nm{font-size:12.5px;font-weight:600;flex:1}
+.risk-row .head .chev{color:var(--ink4);font-size:11px;transition:.25s}
+.risk-row.open .head .chev{transform:rotate(90deg)}
+.lvl{font-size:10px;font-weight:650;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.lvl.hi{background:var(--red-l);color:var(--red)}
+.lvl.mid{background:var(--orange-l);color:var(--orange)}
+.lvl.lo{background:#F2F4F7;color:var(--ink3)}
+.lvl.none{background:#F2F4F7;color:var(--ink3);border:1px dashed var(--line2)}
+.risk-row .body{display:none;padding:0 12px 12px;border-top:1px dashed var(--line)}
+.risk-row.open .body{display:block}
+.risk-row .body .tx{font-size:11px;line-height:1.7;color:var(--ink2);padding-top:9px}
+.risk-row .body .evi{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+/* 维度卡内展开的逐条线索（溯源：是谁说的，附原文） */
+.risk-row .vclue{border-top:1px dashed var(--line);padding:7px 0}
+.risk-row .vclue:first-of-type{margin-top:9px}
+.risk-row .vclue .vt{display:block;font-size:11.5px;font-weight:600;color:var(--ink);line-height:1.55;text-decoration:none}
+.risk-row .vclue .vt:active{color:var(--blue)}
+.risk-row .vclue .vm{display:block;font-size:10px;color:var(--ink3);margin-top:3px;line-height:1.6}
+.risk-row .vclue .vm a{color:var(--blue);text-decoration:none;margin-left:6px}
+.risk-row .vclue .vm .chip{font-size:9px;padding:1px 6px;margin-right:4px}
+.risk-row .vmore-btn{font-size:10.5px;color:var(--blue);font-weight:600;padding:5px 0 2px;cursor:pointer}
+.risk-row .vmore-btn:active{opacity:.6}
+.risk-row .ai-sig{font-size:10.5px;color:var(--blue);font-weight:600;background:#F0F6FE;border:1px solid #CBE0FA;border-radius:8px;padding:6px 9px;margin-top:7px;line-height:1.6}
+.ai-badge{display:inline-block;font-size:9px;font-weight:600;color:#7C3AED;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:4px;padding:0 5px;margin-left:5px;vertical-align:1px;line-height:16px}
+
+/* 线索卡 */
+.clue{
+  background:#fff;border:1px solid var(--line);border-left:3px solid var(--orange);
+  border-radius:11px;padding:12px;margin-bottom:9px;
+}
+.clue.hi{border-left-color:var(--red)}
+.clue .ch{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+.clue .ti{font-size:12.5px;font-weight:650;line-height:1.5}
+.clue .tx{font-size:11px;line-height:1.7;color:var(--ink2);margin-top:5px}
+.clue .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:10px;color:var(--ink4)}
+.clue .ft .src{color:#7A93B5;cursor:pointer;font-weight:550}
+
+/* 观察页 */
+.obs-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.obs{
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;
+}
+.obs .k{font-size:10px;color:var(--ink3);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.obs .k::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--blue)}
+.obs .v{font-size:11px;line-height:1.65;color:var(--ink2)}
+.obs .v b{color:var(--ink);font-weight:600}
+.stage-note{
+  background:var(--blue-l);border:1px solid #CBE0FA;border-radius:12px;padding:12px;margin-bottom:11px;
+}
+.stage-note .k{font-size:10px;color:var(--blue);font-weight:700;letter-spacing:.5px;margin-bottom:7px}
+.stage-note .r{display:flex;gap:8px;font-size:11px;line-height:1.7;color:#33517A;margin-bottom:5px}
+.stage-note .r:last-child{margin-bottom:0}
+.stage-note .r b{color:#1D3E6E;font-weight:650;flex-shrink:0}
+
+/* 经验线索 */
+.expline{
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;
+}
+.expline .ch{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.expline .tx{font-size:12px;line-height:1.65;color:var(--ink2)}
+.expline .tx b{color:var(--ink);font-weight:600}
+.expline .ft{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--ink4)}
+.expline .ft .src{color:#056DE8;font-weight:550;cursor:pointer;text-decoration:none}
+
+/* 分歧页 */
+.vs-wrap{margin-bottom:11px}
+.vs-side{display:flex;gap:9px;margin-bottom:8px}
+.vs-side .tag{
+  width:72px;flex-shrink:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:700;gap:3px;padding:9px 4px;text-align:center;line-height:1.35;
+}
+.vs-side .tag small{font-size:8.5px;font-weight:500;opacity:.8}
+.vs-side.for .tag{background:var(--green-l);color:var(--green)}
+.vs-side.against .tag{background:var(--red-l);color:var(--red)}
+.vs-side .list{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.vs-item{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;
+  font-size:11px;line-height:1.65;color:var(--ink2);
+}
+.vs-item b{color:var(--ink);font-weight:600}
+.vs-item .src{display:block;font-size:9.5px;color:var(--ink4);margin-top:5px}
+.divide-note{
+  background:var(--purple-l);border:1px solid #E2D9FB;border-radius:12px;padding:12px;
+  font-size:11px;line-height:1.75;color:#5B4B8A;
+}
+.divide-note b{color:#473591;font-weight:650}
+.divide-note .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.divide-note .tags span{background:#fff;border:1px solid #DCCFFA;color:#6B54A8;font-size:9.5px;padding:2.5px 8px;border-radius:6px}
+
+/* 清单页 */
+.check-progress{
+  display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:12px;margin-bottom:11px;
+}
+.check-progress .bar{flex:1;height:6px;border-radius:4px;background:#EFF1F5;overflow:hidden}
+.check-progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#056DE8,#3B8BFF);border-radius:4px;transition:width .4s}
+.check-progress .n{font-size:10.5px;color:var(--ink2);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck-group{margin-bottom:13px}
+.ck-group .gh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;margin:0 2px 8px;color:var(--ink)}
+.ck-group .gh em{font-style:normal;font-size:9.5px;color:var(--ink4);font-weight:400}
+.ck{
+  display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:11px 12px;margin-bottom:7px;cursor:pointer;transition:.2s;align-items:flex-start;
+}
+.ck:active{transform:scale(.99)}
+.ck .box{
+  width:17px;height:17px;border-radius:5px;border:1.6px solid var(--line2);flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;transition:.18s;background:#fff;
+}
+.ck .box svg{width:10px;height:10px;opacity:0;transform:scale(.4);transition:.18s}
+.ck.done .box{background:var(--blue);border-color:var(--blue)}
+.ck.done .box svg{opacity:1;transform:scale(1)}
+.ck .tx{flex:1;min-width:0}
+.ck .tx b{font-size:12px;font-weight:600;display:block;line-height:1.5;transition:.18s}
+.ck.done .tx b{color:var(--ink4);text-decoration:line-through}
+.ck .tx span{font-size:10px;color:var(--ink3);line-height:1.55;display:block;margin-top:3px}
+.ck .pr{font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;flex-shrink:0;margin-top:1px}
+.ck .pr.p1{background:var(--red-l);color:var(--red)}
+.ck .pr.p2{background:var(--orange-l);color:var(--orange)}
+.ck .pr.p3{background:#F2F4F7;color:var(--ink3)}
+
+/* 底部 CTA */
+.cta-bar{padding:12px 0 6px}
+
+/* ============ 定位对比条 ============ */
+.pos-compare{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin-bottom:12px}
+.pos-compare .row{display:flex;gap:10px;align-items:flex-start;padding:9px 0}
+.pos-compare .row+.row{border-top:1px dashed var(--line)}
+.pos-compare .who{width:76px;flex-shrink:0;font-size:10.5px;font-weight:700;color:var(--ink3);padding-top:1.5px}
+.pos-compare .what{font-size:11.5px;line-height:1.6;color:var(--ink2)}
+.pos-compare .what b{color:var(--ink);font-weight:650}
+.pos-compare .what em{font-style:normal;color:var(--blue);font-weight:650}
+
+/* ============ 加工链路 ============ */
+.pstep{display:flex;gap:9px;align-items:flex-start;padding:5px 0}
+.pstep .pn{width:17px;height:17px;border-radius:50%;background:var(--blue-l);color:var(--blue);font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.pstep .pt{font-size:11px;line-height:1.55;color:var(--ink2)}
+.pstep .pt b{color:var(--ink);font-weight:600}
+.pstep .pt i{font-style:normal;color:var(--blue);font-weight:600}
+.trace{background:#F7F9FD;border:1px solid #E3EAF6;border-radius:10px;padding:10px 12px;margin-top:9px}
+.trace .tl{font-size:9.5px;color:#7A93B5;font-weight:700;letter-spacing:.4px;margin-bottom:7px}
+.trace .tr{display:flex;gap:7px;font-size:10.5px;line-height:1.65;color:var(--ink2);margin-bottom:5px}
+.trace .tr:last-child{margin-bottom:0}
+.trace .tr .dot{width:5px;height:5px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:6.5px}
+.trace .tr b{color:var(--ink);font-weight:600}
+
+/* ============ 档位规则 ============ */
+.rr{display:flex;gap:8px;font-size:10.5px;line-height:1.65;color:var(--ink2);margin-bottom:6px;align-items:flex-start}
+.rr:last-child{margin-bottom:0}
+.rr .rt{flex-shrink:0;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:5px;margin-top:1px;white-space:nowrap}
+.rr .rt.hi{background:var(--red-l);color:var(--red)}
+.rr .rt.mid{background:var(--orange-l);color:var(--orange)}
+.rr .rt.lo{background:#F2F4F7;color:var(--ink3)}
+
+/* ============ 分歧条件标签 / 可信度图例 ============ */
+.vs-item .cond{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.vs-item .cond span{font-size:9px;background:#F2F4F7;color:var(--ink3);padding:2px 6px;border-radius:5px;line-height:1.4}
+.legend{display:flex;flex-wrap:wrap;gap:5px}
+.legend span{font-size:9.5px;background:#F7F8FA;border:1px solid var(--line);color:var(--ink2);padding:3.5px 8px;border-radius:6px;line-height:1.4}
+
+/* ============ 改款建议 ============ */
+.sug-row{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:7px;align-items:flex-start}
+.sug-row .from{flex-shrink:0;font-size:9.5px;font-weight:700;color:var(--red);background:var(--red-l);padding:2.5px 7px;border-radius:5px;margin-top:1px;white-space:nowrap}
+.sug-row .to{flex:1;font-size:11px;line-height:1.65;color:var(--ink2);min-width:0}
+.sug-row .to b{color:var(--ink);font-weight:600}
+.sug-row .to .vf{display:block;font-size:9.5px;color:var(--ink4);margin-top:3px}
+
+/* ============ 清单闭环 ============ */
+.ck .tx b{cursor:pointer}
+.ck .sub{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.ck.open .sub{display:block}
+.ck .sub .lbl{font-size:9px;color:var(--ink4);font-weight:700;margin-bottom:5px;letter-spacing:.3px}
+.ck .sub .links{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.ck .sub .links a{font-size:10px;color:var(--blue);background:var(--blue-l);padding:4px 9px;border-radius:6px;text-decoration:none;font-weight:550;line-height:1.4}
+.ck .sub .links a:active{opacity:.7}
+.ck .sub .st{display:flex;gap:5px;margin-bottom:9px}
+.ck .sub .st button{border:1px solid var(--line2);background:#FBFCFD;border-radius:7px;padding:5px 11px;font-size:10.5px;font-family:inherit;color:var(--ink2);cursor:pointer;font-weight:550;transition:.15s}
+.ck .sub .st button.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue);font-weight:650}
+.ck .sub .st button.on.ok{border-color:var(--green);background:var(--green-l);color:var(--green)}
+.ck .sub .st button.on.doubt{border-color:var(--orange);background:var(--orange-l);color:var(--orange)}
+.ck .sub input{width:100%;border:1px solid var(--line2);border-radius:8px;background:#FBFCFD;padding:7px 10px;font-size:10.5px;font-family:inherit;color:var(--ink);outline:none}
+.ck .sub input:focus{border-color:var(--blue)}
+.ck.doubt .box{background:var(--orange);border-color:var(--orange)}
+.ck.doubt .box svg{opacity:1;transform:scale(1)}
+.ck.doubt .tx b{color:var(--orange)!important;text-decoration:none!important}
+.ck.doubt .box svg path{stroke-dasharray:30;stroke-dashoffset:0}
+
+/* ============ 衔接下一步 ============ */
+.handoff{background:linear-gradient(140deg,#123A75,#056DE8 75%);border-radius:14px;padding:14px 15px;color:#fff;margin-bottom:11px;position:relative;overflow:hidden}
+.handoff::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-50px;top:-60px;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+.handoff .k{font-size:9.5px;letter-spacing:1px;opacity:.85;margin-bottom:5px;position:relative;z-index:2}
+.handoff .v{font-size:13.5px;font-weight:700;margin-bottom:6px;position:relative;z-index:2;line-height:1.5}
+.handoff .d{font-size:10.5px;line-height:1.7;opacity:.92;position:relative;z-index:2}
+.handoff .mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;position:relative;z-index:2}
+.handoff .mt span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:10px;padding:3px 9px;border-radius:7px;line-height:1.4}
+
+/* ============ 演示数字标注 / 固定案例提示 ============ */
+.sim{font-style:normal;font-size:8.5px;background:#F2F4F7;border:1px solid var(--line);border-radius:4px;padding:.5px 4px;color:var(--ink4);margin-left:4px;vertical-align:1px;letter-spacing:.5px}
+.lcase{margin:10px 0 14px;background:#F7F8FA;border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;font-size:10.5px;line-height:1.6;color:var(--ink2)}
+.lcase b{color:var(--ink);font-weight:600}
+
+/* ============ 新手阅读动线 ============ */
+.rfill{display:flex;gap:6px;font-size:10.5px;color:var(--ink3);line-height:1.6;margin-top:3px}
+.rfill span{flex-shrink:0;font-weight:700;color:var(--ink4)}
+.rfill em{font-style:normal;word-break:break-all}
+.term{border-bottom:1px dashed var(--blue);color:var(--blue);cursor:pointer;white-space:nowrap}
+.term:active{opacity:.6}
+.trow{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:11px;line-height:1.6;color:var(--ink2)}
+.trow+.trow{border-top:1px dashed var(--line)}
+.trow b{flex-shrink:0;min-width:64px;color:var(--ink);font-size:11px}
+.guide{background:linear-gradient(135deg,#F0F6FF,#F7FAFF);border:1px solid #CBE0FA;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.guide .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.guide .gh b{font-size:13px;color:#0B3D66}
+.guide .gh span{font-size:10px;color:#056DE8;background:#fff;border:1px solid #CBE0FA;border-radius:20px;padding:2px 8px;font-weight:600}
+.gstep{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:12px;color:var(--ink);line-height:1.55}
+.gstep+.gstep{border-top:1px dashed #D5E5F7}
+.gstep .gn{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:#056DE8;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.gstep .gx{margin-left:auto;flex-shrink:0;align-self:center;font-size:10.5px;color:#056DE8;font-weight:600;border:1px solid #B3D2F5;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.gstep .gx:active{transform:scale(.96)}
+
+/* 可折叠的机制说明卡（默认收起为一行摘要） */
+.fold{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 10px;overflow:hidden}
+.fold>.fh{display:flex;align-items:center;gap:8px;padding:11px 13px;cursor:pointer;user-select:none}
+.fold>.fh b{font-size:12.5px;color:var(--ink)}
+.fold>.fh .sum{font-size:10.5px;color:var(--ink3);flex:1;line-height:1.4}
+.fold>.fh .arw{margin-left:auto;flex-shrink:0;color:var(--ink3);transition:transform .2s}
+.fold.open>.fh .arw{transform:rotate(180deg)}
+.fold>.fbody{display:none;border-top:1px solid var(--line);background:#FCFCFD}
+.fold.open>.fbody{display:block}
+
+/* ============ Tabbar ============ */
+.tabbar{
+  flex-shrink:0;height:68px;display:flex;padding-top:8px;
+  border-top:1px solid var(--line);background:rgba(255,255,255,.96);
+  backdrop-filter:blur(16px);position:relative;z-index:30;
+}
+.tabbar .t{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--ink4);transition:.2s}
+.tabbar .t svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabbar .t span{font-size:9.5px;letter-spacing:.3px}
+.tabbar .t.on{color:var(--blue)}
+.tabbar .t .bdg{
+  position:absolute;top:6px;margin-left:26px;min-width:15px;height:15px;border-radius:8px;
+  background:var(--red);color:#fff;font-size:8.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;padding:0 4px;
+}
+
+@media(max-width:1060px){.intro{display:none}.stage{gap:0}}
+@media(max-height:920px){body{padding:12px}.phone{height:min(844px,calc(100vh - 26px))}}
+@media(max-width:520px){
+  body{padding:0;display:block;overflow:hidden}
+  .stage{display:block;max-width:none}
+  .phone{width:100%;height:100vh;height:100dvh;border-radius:0;border:none;box-shadow:none}
+  .notch,.statusbar{display:none}
+  .page{padding-top:calc(12px + env(safe-area-inset-top))}
+  .tabbar{height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <aside class="intro">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/>
+        </svg>
+      </div>
+      <div class="bn">选品风险研判助手<span>知乎黑客松 S3 · AI × 出海</span></div>
+    </div>
+    <h1>备货之前，<br>先看清<em>风险线索</em><br>和<em>信息缺口</em></h1>
+    <p>面向只有产品想法的新手卖家、初步调研中的学生创业者、已有货源但尚未备货的小团队。基于知乎公开经验与用户自填信息，提供选品前的初步观察、风险研判与待验证清单——不预测爆款，不输出成功率。</p>
+    <div class="pos-compare" style="margin-bottom:18px">
+      <div class="row"><span class="who">数据型工具</span><div class="what">卖家精灵等回答的是<b>「市场大不大」</b>：搜索量、销量、竞争度</div></div>
+      <div class="row"><span class="who">本工具</span><div class="what">回答的是<em>「备货前，公开经验里有哪些坑、哪些说法站不住、哪些必须自己核」</em></div></div>
+      <div class="row"><span class="who">两者关系</span><div class="what">不替代任何数据工具，是<b>数据工具之前的风险前置层</b>——工具链第一环</div></div>
+    </div>
+    <ul>
+      <li><i></i><span>录入产品想法与当前阶段，整理公开社区经验</span></li>
+      <li><i></i><span>事实、经验、观点分开标注，风险三档研判</span></li>
+      <li><i></i><span>支持与谨慎观点并列，说明分歧背景</span></li>
+      <li><i></i><span>生成备货前待验证清单，不替你下结论</span></li>
+    </ul>
+    <div class="hint">→ 在右侧手机里点「查看示例报告」体验完整链路</div>
+  </aside>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>18:24</span>
+      <div class="sb-r">
+        <div class="bars"><i></i><i></i><i></i><i></i></div>
+        <span style="font-size:10px;margin:0 2px">5G</span>
+        <div class="batt"><div></div></div>
+      </div>
+    </div>
+
+    <div class="viewport">
+
+      <!-- ============ 录入页 ============ -->
+      <section class="page active" id="p-form">
+        <div class="topbar">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/>
+            </svg>
+          </div>
+          <div class="tt">选品风险研判助手<small>备货前的公开经验调研</small></div>
+        </div>
+
+        <div class="form-hero">
+          <h2>先想清楚，再投入</h2>
+          <p>填写你的产品方向，系统将从知乎公开讨论中整理卖家经验、踩坑案例与观点分歧，输出风险线索和待验证清单。全程不使用任何平台后台数据。</p>
+        </div>
+
+        <div class="pos-compare">
+          <div class="row"><span class="who">数据型工具</span><div class="what">卖家精灵等回答<b>「市场大不大」</b>（搜索量 / 销量 / 竞争度）</div></div>
+          <div class="row"><span class="who">本工具</span><div class="what">回答<em>「备货前有哪些坑、哪些说法站不住、哪些必须自己核」</em></div></div>
+          <div class="row"><span class="who">两者关系</span><div class="what">不替代数据工具，是<b>数据工具之前的风险前置层</b></div></div>
+        </div>
+
+        <div class="boundary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          <div><b>边界说明：</b>结果仅基于你填写的信息与知乎公开可检索内容，不代表平台后台市场数据，不构成备货、投资或法律合规的最终结论；接口权限以比赛官方开放能力为准。<br><span class="decl-link" onclick="openNotice()">使用声明与免责边界 ›</span></div>
+        </div>
+
+        <div class="card">
+          <div class="fgroup" style="margin-bottom:12px">
+            <div class="lb">产品名称 <span class="req">*</span></div>
+            <input type="text" id="fName" placeholder="例如：迷你桌面加湿器" value="迷你桌面加湿器">
+          </div>
+          <div class="grid2" style="margin-bottom:12px">
+            <div class="fgroup">
+              <div class="lb">目标站点 <span class="req">*</span></div>
+              <div class="seg" id="segSite">
+                <button class="on">美国站</button><button>欧洲站</button><button>日本站</button>
+              </div>
+            </div>
+            <div class="fgroup">
+              <div class="lb">所属类目 <span class="req">*</span></div>
+              <select id="fCat">
+                <option>家居厨房 › 小家电</option><option>宠物用品</option><option>运动户外</option>
+                <option>美妆个护</option><option>母婴玩具</option><option>3C 配件</option>
+              </select>
+            </div>
+          </div>
+          <div class="fgroup" style="margin-bottom:12px">
+            <div class="lb">当前阶段 <span class="req">*</span></div>
+            <div class="seg" id="segStage">
+              <button class="on">仅有想法</button><button>初步调研</button><button>已有样品/货源</button><button>准备上架</button>
+            </div>
+            <div class="tip" id="stageTip">仅有想法：建议先做类目经验扫描，再决定要不要深入。</div>
+          </div>
+          <div class="fgroup" style="margin-bottom:12px">
+            <div class="lb">产品描述 <span class="req">*</span></div>
+            <textarea id="fDesc" rows="2" placeholder="简单描述产品是什么、给谁用">USB 供电迷你加湿器，300ml 水箱，带小夜灯，目标放在办公桌和宿舍使用</textarea>
+          </div>
+          <div class="fgroup">
+            <div class="lb">核心卖点 <span class="req">*</span></div>
+            <input type="text" id="fSell" placeholder="例如：静音、大容量、便携" value="静音 ≤30dB、大容量、Type-C 供电、小夜灯">
+          </div>
+        </div>
+
+        <div class="optional-head" id="optHead">
+          选填：让研判更贴近你的情况
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div id="optBox">
+          <div class="card">
+            <div class="grid2" style="margin-bottom:12px">
+              <div class="fgroup">
+                <div class="lb">售价区间</div>
+                <input type="text" placeholder="如 $12.99–18.99">
+              </div>
+              <div class="fgroup">
+                <div class="lb">采购成本</div>
+                <input type="text" placeholder="如 ¥18–25">
+              </div>
+            </div>
+            <div class="fgroup" style="margin-bottom:12px">
+              <div class="lb">供应链现状</div>
+              <div class="seg">
+                <button>还没找货源</button><button class="on">有工厂渠道</button><button>已有样品</button>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="fgroup">
+                <div class="lb">已有优势</div>
+                <input type="text" placeholder="如：外观改款能力">
+              </div>
+              <div class="fgroup">
+                <div class="lb">主要担心</div>
+                <input type="text" placeholder="如：认证门槛">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn pri" onclick="gotoLive()">
+          <svg viewBox="0 0 24 24" style="width:15px;height:15px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          去 live 检索本产品 ›
+        </button>
+        <div style="font-size:10px;color:var(--ink3);margin-top:8px;text-align:center">真实调用知乎官方接口，按你填写的产品生成关键词批量检索</div>
+        <div class="demo-link" onclick="skipLoading()">跳过检索，直接查看示例报告（演示数据）›</div>
+      </section>
+
+      <!-- ============ 报告：风险研判 ============ -->
+      <section class="page" id="p-risk">
+        <div class="topbar">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/>
+            </svg>
+          </div>
+          <div class="tt">研判报告<small>基于公开经验 · 非后台数据</small></div>
+          <div class="sp"></div>
+          <button class="chip outline" style="cursor:pointer;padding:5px 10px" onclick="backToForm()">重新录入</button>
+        </div>
+        <div class="demo-banner" id="demoBanner"><i></i><div><b>演示数据：</b>本报告所有数值与线索均为模拟示例，仅演示产品形态，不代表真实市场情况。</div></div>
+        <div class="demo-banner" id="liveBanner" style="display:none;background:#F0F6FE;border-color:#CBE0FA"><i id="liveBannerDot" style="background:var(--blue)"></i><div><b id="liveBannerB">来自 live 真实检索</b><span id="liveBannerMid"> · 可用 0 条</span> · <span id="liveBannerT"></span> · <span style="cursor:pointer;text-decoration:underline" onclick="restoreCurated()">恢复演示</span></div></div>
+        <div class="demo-banner" id="demoWarn" style="display:none;background:#FDF3E7;border-color:#F3D9B6"><i style="background:var(--orange)"></i><div><b>当前为固定演示案例（迷你桌面加湿器）</b>，与所填产品「<span id="demoWarnName"></span>」无关；真实研判请到 live 检索本产品。</div></div>
+
+        <div class="guide">
+          <div class="gh"><b>第一次看这份报告？</b><span>30 秒读懂</span></div>
+          <div class="gstep"><span class="gn">1</span><span>先看<b>一句话结论</b>（就在下面）：风险偏高就先别急着花钱</span></div>
+          <div class="gstep"><span class="gn">2</span><span>点开 <b>2 个「高关注」维度</b>，弄清具体是什么坑</span><span class="gx" onclick="expandHiRisks()">帮我展开</span></div>
+          <div class="gstep"><span class="gn">3</span><span>去<b>待验证清单</b>逐项核验，全部通过前不投入真金白银</span><span class="gx" onclick="gotoList()">去清单 ›</span></div>
+        </div>
+
+        <div class="report-head">
+          <div class="th-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#056DE8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6.5 7.1 6.5 11.3a6.5 6.5 0 1 1-13 0C5.5 9.8 12 2.7 12 2.7z"/></svg>
+          </div>
+          <div>
+            <h2 id="rName">迷你桌面加湿器</h2>
+            <div class="meta" id="rMeta"><span id="rSite">美国站</span> · <span id="rCat">家居厨房 › 小家电</span> · 阶段：<b id="rStage">仅有想法</b><br>真实线索 12 条为主（2026-11-23 ~ 12-06 三次采集，附来源）· 演示框架内容另标 · 2026-11-30 口径修正</div>
+            <div class="rfill"><span>描述</span><em id="rDesc">USB 供电迷你加湿器，300ml 水箱，带小夜灯，目标放在办公桌和宿舍使用</em></div>
+            <div class="rfill"><span>卖点</span><em id="rSell">静音 ≤30dB、大容量、Type-C 供电、小夜灯</em></div>
+          </div>
+        </div>
+
+        <div class="verdict">
+          <div class="k">综合研判 · 非评分</div>
+          <div class="v" id="topVerdict">同质化风险偏高，建议先完成高优先级核验，再决定是否继续投入</div>
+          <div class="d">公开经验显示该品类<b>卖点易复刻、公模跟款密集</b>，且涉及<b>电子类合规认证</b>。需求场景真实存在，但以当前信息直接投入，风险线索多于机会线索。</div>
+        </div>
+
+        <div class="boundary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          <div><b>本报告不代表：</b>真实销量、搜索量或平台内部数据；不构成「能做/不能做」的最终结论，只呈现公开经验中的风险线索。</div>
+        </div>
+
+        <div class="fold">
+          <div class="fh" onclick="this.parentElement.classList.toggle('open')">
+            <b>这条报告是怎么加工出来的</b>
+            <span class="sum" id="pipeSum">5 步链路：12 条真实线索 → 6 组主题 → 2 组对立观点 → 8 个风险维度 → 9 项清单 · 点击展开全程可追溯</span>
+            <svg class="arw" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="fbody" style="padding:12px 14px">
+          <div class="pstep"><span class="pn">1</span><div class="pt" id="pipeStep1"><b>检索公开讨论</b>　<i>12 条真实采集</i>（2026-11-23 ~ 12-06，知乎搜索/问答/专栏，另过滤疑似引流帖）</div></div>
+          <div class="pstep"><span class="pn">2</span><div class="pt" id="pipeStep2"><b>自动聚类痛点</b>　归并为 <i>6 组主题</i>：发霉清洗、噪音虚标、出雾衰减、跟款、认证、专利投诉</div></div>
+          <div class="pstep"><span class="pn">3</span><div class="pt" id="pipeStep3"><b>识别对立观点</b>　匹配出 <i>2 组成对说法</i>（红海 vs 低客单练手、公模无溢价 vs 痛点可改款）</div></div>
+          <div class="pstep"><span class="pn">4</span><div class="pt" id="pipeStep4"><b>抽取风险点</b>　<i>12 个</i> 风险线索，归入 8 大维度，逐条打证据等级</div></div>
+          <div class="pstep"><span class="pn">5</span><div class="pt" id="pipeStep5"><b>进入待验证清单</b>　<i>9 项</i> 无法由公开经验回答的问题，附官方核验入口</div></div>
+          <div class="trace" id="pipeTrace">
+            <div class="tl">可追溯示例 · 每条结论都能展开到这层</div>
+            <div class="tr"><span class="dot"></span><span><b>结论：</b>「外观 / 发明专利投诉可致链接下架」</span></div>
+            <div class="tr"><span class="dot"></span><span><b>来自 2 条线索：</b>① 狐眼跨境知产（机构背书 · 权威 4）② 江左布衣（法律职业资格证持证人）</span></div>
+            <div class="tr"><span class="dot"></span><span><b>全网核验：</b>USPTO 口径一致 → 证据等级上调为「经验共识」</span></div>
+          </div>
+          </div>
+        </div>
+
+        <div class="fold">
+          <div class="fh" onclick="this.parentElement.classList.toggle('open')">
+            <b>风险档位触发规则</b>
+            <span class="sum">风险档（高关注 / 待观察 / 低关注）与可信度轴（经验共识 / 机构背书 / 单来源待核验）相互独立 · 点击展开</span>
+            <svg class="arw" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="fbody" style="padding:12px 14px">
+          <div class="rr"><span class="rt hi">高关注</span><span>公开案例中出现<b>真实下架 / 投诉 / 召回</b>等可追溯事件，或多来源一致指向同一隐患</span></div>
+          <div class="rr"><span class="rt mid">待观察</span><span>仅有<b>单条个人观点</b>，或说法之间存在未消解的矛盾、未经抽样复核、量化数据缺失</span></div>
+          <div class="rr"><span class="rt lo">低关注</span><span>暂无明显的风险信号；<b>不等于安全</b>，仅表示当前证据下未见异常</span></div>
+          <div class="rr"><span class="rt" style="background:#F2F4F7;color:var(--ink3)">可信度轴</span><span>经验共识 / 机构背书 / 两源结论相反 / 单来源待核验是<b>证据强度标签</b>，与风险档位相互独立，同一维度同时挂两者</span></div>
+          </div>
+        </div>
+
+        <div class="fold" id="glossaryFold">
+          <div class="fh" onclick="this.parentElement.classList.toggle('open')">
+            <b>术语白话小抄</b>
+            <span class="sum">FTO · UL 998 · ETL · Prop 65 都是什么意思，点这里</span>
+            <svg class="arw" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="fbody" style="padding:10px 14px">
+            <div class="trow"><b>FTO</b><span>自由实施分析：你的改款方案会不会撞上别人已有的专利——上架前值得花小钱做一次初筛，清单里有免费入口</span></div>
+            <div class="trow"><b>UL 998</b><span>美国加湿器安全标准。亚马逊北美站审核常要这份测试报告，没有它可能被卡上架</span></div>
+            <div class="trow"><b>ETL</b><span>和 UL 同级的北美安全认证，认可度相同、下证更快更便宜，部分买家接受二选一</span></div>
+            <div class="trow"><b>Prop 65</b><span>加州 65 号提案：商品含清单内的化学物质必须贴警示标签，不贴可能被投诉下架</span></div>
+          </div>
+        </div>
+
+        <div class="sec-h"><h3>风险维度面板</h3><span id="rpanelTag">点击展开线索与触发依据 · 共 8 项 · 演示数据</span></div>
+        <div class="risk-panel" id="riskPanel"></div>
+
+        <div id="hiDemoBlock">
+        <div class="sec-h"><h3>同质化与跟风研判</h3><span>风险档位：高 · 演示数据</span></div>
+        <div class="clue hi">
+          <div class="ch"><span class="chip red">高关注</span><span class="chip green">经验共识</span><span class="chip outline">卖点复刻</span></div>
+          <div class="ti">「静音、大容量、小夜灯」均为公模参数，不构成差异化</div>
+          <div class="tx">多位卖家经验指出：该类目卖点停留在规格堆叠层面，工厂公模方案一周内即可完成同款改款，改款成本接近零。</div>
+          <div class="ft"><span>溯源：3 条知乎讨论 · 卖家自述 ×2 + 买家反馈 ×1 · 已过滤疑似引流帖 2 条</span><a class="src" href="https://zhuanlan.zhihu.com/p/2078064733962483694" target="_blank">讨论来源 ›</a></div>
+        </div>
+        <div class="clue hi">
+          <div class="ch"><span class="chip red">高关注</span><span class="chip green">经验共识</span><span class="chip outline">同款跟进</span></div>
+          <div class="ti">公模模具广泛流通，新款上架后 2–4 周即出现低价同款</div>
+          <div class="tx">多位卖家自述「新品刚起量就被跟卖」，低价带（$9.99 以下）竞争尤其激烈；暂无带链接的公开跟款案例，已列入待验证清单。</div>
+          <div class="ft"><span>溯源：2 条卖家自述 · 真实跟款案例缺链接 → 清单核验</span><a class="src" href="https://www.zhihu.com/question/505899166/answer/2107125869324003037" target="_blank">讨论来源 ›</a></div>
+        </div>
+        <div class="clue">
+          <div class="ch"><span class="chip orange">待观察</span><span class="chip orange">两源结论相反</span><span class="chip outline">防守空间</span></div>
+          <div class="ti">可拆洗水箱、无雾冷蒸发被视为更有防守性的方向，但成本结构不同</div>
+          <div class="tx">这类改动能拉开体验差距，但需要重新核算成本与定价，且部分方案涉及新的认证要求。</div>
+          <div class="ft"><span>溯源（2026-11-25 升级）：2 条独立来源结论相反——无雾真机实测 👍34（质疑成本与效率）+ 家电工程师避坑指南 👍140（支持升级方向）→ 未消解，待抽样验证</span><a class="src" href="https://www.zhihu.com/question/630536286/answer/3318670241" target="_blank">讨论来源 ›</a></div>
+        </div>
+        <div class="clue">
+          <div class="ch"><span class="chip orange">信息缺口</span></div>
+          <div class="ti">缺少：外观专利检索结果、目标价位段同款数量、模具来源确认</div>
+          <div class="tx">以上三项是判断同质化风险能否收敛的关键，已加入待验证清单。</div>
+        </div>
+        </div><!-- /hiDemoBlock -->
+      </section>
+
+      <!-- ============ 报告：选品观察 ============ -->
+      <section class="page" id="p-obs">
+        <div class="topbar">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/>
+            </svg>
+          </div>
+          <div class="tt">选品观察<small>公开经验归纳 · 非数据结论</small></div>
+        </div>
+        <div class="demo-banner"><i></i><div><b>混合演示：</b>标注「真实线索」的内容来自知乎公开内容（附来源链接，2026-11-23 ~ 12-06 三次经官方能力采集核验，共 12 条）；「演示框架」分区为方法论示意内容，不代表真实市场情况。</div></div>
+        <div class="card" style="padding:11px 12px">
+          <div class="lbl" style="font-size:9px;color:var(--ink4);font-weight:700;margin-bottom:7px;letter-spacing:.3px">证据可信度标注 · 怎么读这些标签</div>
+          <div class="legend">
+            <span>待核验 = 单来源，自动降级</span>
+            <span>经验共识 = ≥2 独立来源一致</span>
+            <span>卖家自述 / 买家反馈 分开标注</span>
+            <span>机构背书 / 权威等级 随卡片展示</span>
+            <span>疑似引流帖已过滤（本组过滤 2 条）</span>
+            <span>老帖标注采集时效，提示可能过时</span>
+          </div>
+        </div>
+
+        <div id="obsDemoBlock">
+        <div class="sec-h" style="margin-top:6px"><h3>初步选品观察</h3><span>演示框架 · 方法论示意（真实线索 12 条见下方「真实采集线索」）</span></div>
+        <div class="obs-grid">
+          <div class="obs"><div class="k">需求场景</div><div class="v">秋冬干燥季节的<b>办公桌、宿舍、卧室床头</b>；礼品场景（低价、体积小）</div></div>
+          <div class="obs"><div class="k">经验共识</div><div class="v">场景<b>真实且常年存在</b>；但类目成熟，公开经验普遍认为已属红海</div></div>
+          <div class="obs"><div class="k">常见卖点</div><div class="v">静音、大容量、<b>七彩小夜灯</b>、Type-C、香薰兼容</div></div>
+          <div class="obs"><div class="k">差异化线索</div><div class="v"><b>可拆洗水箱</b>（解决发霉差评）、无雾冷蒸发、外观差异化</div></div>
+        </div>
+        </div><!-- /obsDemoBlock -->
+
+        <div class="sec-h"><h3>当前阶段观察</h3><span id="obsStageTag">阶段：仅有想法</span></div>
+        <div class="stage-note">
+          <div class="k">现阶段建议重点</div>
+          <div id="stageNoteBody">
+            <div class="r"><b>重点</b><span>先判断「这个方向值不值得继续调研」，而不是急着找货源</span></div>
+            <div class="r"><b>缺口</b><span>竞品同款密度、合规要求、退货差评原因——目前全部缺失</span></div>
+            <div class="r"><b>下一步</b><span>完成清单中「竞品与同质化」组的 3 项核验后再决定是否打样</span></div>
+          </div>
+        </div>
+
+        <div class="sec-h"><h3>真实采集线索</h3><span id="clueSrcTag">知乎公开内容 · 2026-11-23 ~ 12-06 三次采集 · 12 条 · 附来源</span></div>
+        <div id="liveClueZone"></div>
+        <div id="curatedClues">
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">2026-12-06 采集</span><span class="chip orange">买家反馈 · 单来源 → 待核验</span></div>
+          <div class="tx"><b>格恩加湿器寿命仅半年，分享坑爹经历后人莫踩坑：</b>1.4 万元价位的机器半年即出问题，作者完整记录了故障过程与售后经历——高客单产品的耐用性差评是公开经验里最直接的退货预警。</div>
+          <div class="ft"><span>熊文婷 · 个人实测 · 👍 34 · 需第二来源复核</span><a class="src" href="https://zhuanlan.zhihu.com/p/478660076" target="_blank">知乎专栏原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">真实体验 · 一年后追评</span><span class="chip green">时效好 · 长周期使用反馈</span></div>
+          <div class="tx"><b>秒新 A3 体验：硬实力优秀，但内力拉胯（附带一年后体验）：</b>初始评测好评，一年后的追评暴露衰减与维护问题——这类「延迟差评」正是生命周期维度的关键素材，新品期测评覆盖不到。</div>
+          <div class="ft"><span>Targeat · 长测追评 · 👍 30 · 2026-12-06 采集</span><a class="src" href="https://zhuanlan.zhihu.com/p/333345070" target="_blank">知乎专栏原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">实测横评</span><span class="chip green">拒绝云测评 · 真机对比</span></div>
+          <div class="tx"><b>三款超大加湿量无雾加湿器真机实测（科西 / 秒新 / ZTK 千元级）：</b>同价位段横评给出加湿量、噪音、维护成本的直接对比——无雾方案的成熟度与成本结构可由此核算，支撑「差异化可防守性」判断。</div>
+          <div class="ft"><span>开心小当家 · 真机横评 · 👍 34 · 2026-12-06 采集</span><a class="src" href="https://zhuanlan.zhihu.com/p/577312306" target="_blank">知乎专栏原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">需求侧疑虑</span><span class="chip orange">健康顾虑 · 影响转化率</span></div>
+          <div class="tx"><b>「听说加湿器会致病，是真的吗？」：</b>高关注的买家疑虑问答——「加湿器肺炎」类担忧直接影响购买决策与差评动机，主图与详情页的合规表述需要正面回应这一点。</div>
+          <div class="ft"><span>溜溜球 · 知乎问答 · 👍 12 · 2026-12-06 采集</span><a class="src" href="https://www.zhihu.com/question/394075263/answer/1984657583638873515" target="_blank">知乎问答原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">差评痛点</span><span class="chip orange">买家反馈 · 单来源 → 待核验</span></div>
+          <div class="tx"><b>戴森加湿器清洁困境：紫外线杀菌了，存水器里还是有绿色水质、且无法打开清洗：</b>大牌高价产品同样命中「清洁死角」痛点——说明该痛点与价格带无关，是结构性的改款机会。</div>
+          <div class="ft"><span>不知之知 · 知乎问答 · 👍 6 · 2026-12-06 采集</span><a class="src" href="https://www.zhihu.com/question/319282941/answer/2141756718" target="_blank">知乎问答原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">正反讨论素材</span><span class="chip purple">观点分歧 · 待立场判定</span></div>
+          <div class="tx"><b>「加湿器真的是智商税吗？」选购攻略：</b>评论区支持与谨慎两派并存——「不如一盆水」的质疑与「干燥刚需」的回应形成典型分歧，正是观点分歧页的归因素材。</div>
+          <div class="ft"><span>米粽 · 选购攻略 · 👍 22 · 2026-12-06 采集</span><a class="src" href="https://zhuanlan.zhihu.com/p/2015411920321142784" target="_blank">知乎专栏原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">机构科普</span><span class="chip green">机构背书 · 权威 4</span></div>
+          <div class="tx"><b>水箱长期不清洗会成为细菌、霉菌滋生的"温床"：</b>只用清水冲一冲远远不够，使用不当可能引发呼吸道问题。机构号科普文，表述接近官方口径。</div>
+          <div class="ft"><span>国家电网（已认证机构号）· 采集于 2026-11 · 时效新</span><a class="src" href="https://zhuanlan.zhihu.com/p/1992560710874576602" target="_blank">知乎专栏原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">真实体验</span><span class="chip orange">买家反馈 · 单来源 → 待核验</span></div>
+          <div class="tx"><b>真人实测踩坑：</b>有的用一周就积满水垢、滋生霉菌，机身缝隙藏灰；出雾不均匀、局部潮湿闷霉味；标称高加湿量但体感差、夜间噪音大。</div>
+          <div class="ft"><span>杜鹃花 · 个人实测 · 👍 1 · 权威等级 3 · 需第二来源复核</span><a class="src" href="https://zhuanlan.zhihu.com/p/2085764027263759091" target="_blank">知乎专栏原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip green">经验共识</span><span class="chip outline">全网核验一致</span></div>
+          <div class="tx"><b>外观/发明专利投诉可致链接下架：</b>知产监管收紧、恶意投诉频发；美国发明专利用亚马逊 APEX 中立评估流程；相当比例投诉基于过期或无效专利，可通过 USPTO 核实抗辩。</div>
+          <div class="ft"><span>卖家自述 ×2：狐眼跨境知产（权威 4）+ 江左布衣（法律职业资格）· 2026-11 采集</span><a class="src" href="https://www.zhihu.com/question/653207924" target="_blank">知乎问答原文 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip orange">部分成立需修正</span><span class="chip outline">全网核验</span></div>
+          <div class="tx"><b>"加湿器干烧召回"线索核验结果：</b>CPSC 公开召回记录集中在<b>相邻品类</b>除湿机——格力系除湿机 2013 年起多次召回（约 225 万台；累计报告约 450 起火灾、逾 1,900 万美元财产损失，2023 年 8 月警告称或涉 4 例死亡；2023 年另有新召回 156 万台，报告至少 23 起火灾；数字据 CPSC 召回公告及 2025 年刑事判决陈述）；加湿器本体在美合规核心是 <b><span class="term" onclick="openGlossary()">UL 998:2020</span></b> 强制安全标准。方向成立，品类需修正。</div>
+          <div class="ft"><span>核验依据：CPSC.gov / 知乎专栏（华商检测）· 纠错案例已归档 materials/</span><a class="src" href="https://www.cpsc.gov/Warnings/2023/CPSC-Warning-Stop-Using-Recalled-Gree-Dehumidifiers-Due-to-Fire-Hazard-4-Deaths-May-be-Tied-to-Recalled-Units" target="_blank">CPSC 官方 ›</a></div>
+        </div>
+
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip outline">行业拆解</span><span class="chip green">多源印证 · 待抽样复核</span></div>
+          <div class="tx"><b>"静音 29.9dB"是档位游戏，加湿量虚标有具体数字指控：</b>广告行业从业者拆解——白天环境噪音掩盖机器声、深夜才暴露，宣传页常把最低档噪音与最大加湿量混着标；另有测评内容点名"标称 500ml/h 实际仅 300ml/h"。</div>
+          <div class="ft"><span>商业洞见（广告行业 商务总监 · 权威 2 · 2026-11）+ 盒子测评师（权威 4 · 2025-08）· 两篇独立内容相互印证</span><a class="src" href="https://zhuanlan.zhihu.com/p/2102199295101367523" target="_blank">原文 1 ›</a><a class="src" href="https://zhuanlan.zhihu.com/p/1936340327184195686" target="_blank">原文 2 ›</a></div>
+        </div>
+        <div class="expline" style="border-color:#CBE0FA">
+          <div class="ch"><span class="chip blue">真实线索</span><span class="chip green">经验共识</span><span class="chip outline">全网核验 · 多源一致</span></div>
+          <div class="tx"><b>跟卖在平台规则中属商标侵权，官方有专门投诉入口：</b>多个独立来源一致——知识产权投诉页（report/infringement）是标准入口，前提是完成品牌备案；2026-09 实操帖反映"直接投诉效果已不如从前"，Test Buy 取证仍是主流手段。</div>
+          <div class="ft"><span>大脸夏天鸭（2026-09 实操帖）+ AMZ123 跨境导航（知乎机构号）· 全网搜索 6 源交叉一致，未命中亚马逊官方原页 → 以 Seller Central 为准</span><a class="src" href="https://zhuanlan.zhihu.com/p/2078064733962483694" target="_blank">实操帖 ›</a><a class="src" href="https://www.zhihu.com/question/642973265/answer/3402679979" target="_blank">AMZ123 ›</a></div>
+        </div>
+        </div>
+        <div class="sec-h"><h3>演示框架</h3><span>方法论示意 · 不代表真实讨论</span></div>
+        <div class="expline" style="opacity:.75">
+          <div class="ch"><span class="chip outline">演示数据</span><span class="chip purple">经验帖</span><span class="chip orange">2019-08 · 部分信息可能已过时</span></div>
+          <div class="tx"><b>3C 小家电出海，先把认证清单搞清楚：</b>FCC（带电）、部分买家要求 <span class="term" onclick="openGlossary()">UL/ETL</span>、加州 <span class="term" onclick="openGlossary()">Prop 65</span>、外包装标签规范——缺一项都可能被卡。</div>
+          <div class="ft"><span>演示数据 · 老帖时效降级示例 · 正式版将替换为真实采集线索</span><span class="src">来源 ›</span></div>
+        </div>
+        <div class="expline" style="opacity:.75">
+          <div class="ch"><span class="chip outline">演示数据</span><span class="chip orange">个人观点</span><span class="chip outline">单来源 → 待核验</span></div>
+          <div class="tx"><b>「桌面加湿器本质就是贴牌生意」</b>——作者认为该品类没有品牌溢价空间，纯拼价格和评论积累，不适合新手切入。</div>
+          <div class="ft"><span>演示数据 · 存在反对意见，见「观点分歧」</span><span class="src">来源 ›</span></div>
+        </div>
+        <div class="demo-banner" id="adFilterBanner" style="margin:2px 0 0"><i></i><div><b>已过滤 2 条疑似引流内容</b>（特征：导流私域 / 课程售卖 / 与主题弱相关），不计入任何结论的 evidence。</div></div>
+
+        <div id="sugDemoBlock">
+        <div class="sec-h"><h3>差评痛点 → 可落地改款方向</h3><span>建议项 · 均需自行验证 · 演示数据</span></div>
+        <div class="sug-row"><span class="from">痛点：发霉难清洗</span><div class="to"><b>建议方向：可拆洗水箱 + 抗菌材质</b>，把「清洗方便」写进主图而非小字<span class="vf">验证方式：样品连续使用 14 天后拆检水箱；抽样竞品差评中「mold / clean」词频</span></div></div>
+        <div class="sug-row"><span class="from">痛点：噪音虚标</span><div class="to"><b>建议方向：拿第三方实测 dB 报告再写「静音」卖点</b>，避免买家反馈与卖家宣称冲突<span class="vf">验证方式：第三方噪音测试报告；与买家反馈中的噪音投诉逐条比对</span></div></div>
+        <div class="sug-row"><span class="from">痛点：出雾衰减 / 局部潮湿</span><div class="to"><b>建议方向：评估无雾冷蒸发方案的成熟度</b>，注意其成本结构与认证要求与超声波方案不同<span class="vf">验证方式：核对无雾方案 BOM 成本与目标价格带；确认是否触发新的认证条目</span></div></div>
+        </div><!-- /sugDemoBlock -->
+        <div class="boundary" style="margin:4px 0 0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          <div><b>注意：</b>改款建议来自公开差评痛点的归纳，不构成产品设计方案；是否可行以打样与实测为准。</div>
+        </div>
+      </section>
+
+      <!-- ============ 报告：观点分歧 ============ -->
+      <section class="page" id="p-vs">
+        <div class="topbar">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/>
+            </svg>
+          </div>
+          <div class="tt">观点分歧<small>正反并列 · 不下单一结论</small></div>
+        </div>
+        <div id="vsBody">
+        <div class="demo-banner" style="background:#F0F6FE;border-color:#CBE0FA"><i style="background:var(--blue)"></i><div><b>混合演示：</b>标注「真实线索」的条目来自知乎公开内容（2026-11-25 采集，附原文链接）；带「演示」角标的数字为占位数据。</div></div>
+
+        <div class="sec-h" style="margin-top:6px"><h3>社区经验中的两种声音</h3><span>正反并列 · 含真实线索</span></div>
+
+        <div class="vs-wrap">
+          <div class="vs-side for">
+            <div class="tag">支持继续调研<small>2 条线索 · 1 真实</small></div>
+            <div class="list">
+              <div class="vs-item"><b>低客单、轻小件，试错成本低：</b>即使判断失误，首批投入也可控，适合学生团队练手。<span class="src">问答 · 👍 987<i class="sim">演示</i> · 卖家自述</span>
+                <div class="cond"><span>价格带 &lt;$20</span><span>个人/学生卖家</span><span>无供应链要求</span><span>经验时效 2024</span></div></div>
+              <div class="vs-item"><b>无雾 / 冷蒸发是公开讨论中的升级方向：</b>家电工程师明确"超声波加湿器不要买"——无雾不挑水源、不产生白粉；实测可按房间面积匹配加湿量选型。<span class="src">真实线索 · 文章 · 👍 140 评 6 · 家电工程师背书 · 权威 4</span>
+                <div class="cond"><span>家用长期场景</span><span>母婴 / 敏感人群</span><span>客单价 ¥300+</span><span>时效 2023-11</span><a class="src" style="margin-left:auto" href="https://zhuanlan.zhihu.com/p/668838036" target="_blank">原文 ›</a></div></div>
+            </div>
+          </div>
+          <div class="vs-side against">
+            <div class="tag">提醒谨慎<small>3 条线索 · 1 真实</small></div>
+            <div class="list">
+              <div class="vs-item"><b>红海类目，新手无评论积累：</b>同款密集、低价竞争激烈，新品没有自然位优势。<span class="src">问答 · 👍 1,532<i class="sim">演示</i> · 卖家自述</span>
+                <div class="cond"><span>真实备货运营中</span><span>无评论冷启动资源</span><span>价格带 $9.99–15.99</span><span>经验时效 2023 · 可能已过时</span></div></div>
+              <div class="vs-item"><b>认证与专利是隐性门槛：</b>FCC/UL 成本与外观专利投诉风险，公开案例中已有翻车先例。<span class="src">经验帖 · 👍 2,873<i class="sim">演示</i> · 卖家自述</span>
+                <div class="cond"><span>美国站</span><span>带电类目</span><span>认证成本敏感</span><span>2026-11 全网核验一致</span></div></div>
+              <div class="vs-item"><b>无雾方案成本高、效率未必占优：</b>三款千元级无雾机型真机实测：价格偏贵、滤材需周期性更换、加湿效率不如超声波，没有水雾的直观效果。<span class="src">真实线索 · 实测 · 👍 34 评 21 · 买家反馈 · 权威 4</span>
+                <div class="cond"><span>价格带 $25+</span><span>供应链要求更高</span><span>时效 2022-10 · 较老需复核</span><a class="src" style="margin-left:auto" href="https://zhuanlan.zhihu.com/p/577312306" target="_blank">原文 ›</a></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-h"><h3>分歧归因</h3><span>谁在什么条件下得出这个结论</span></div>
+        <div class="divide-note">
+          双方说的可能是<b>不同条件下的真话</b>：支持方多处于「长期家用、敏感人群、愿意为体验付溢价」的场景，谨慎方多处于「低客单走量、成本敏感」的场景。这组真实线索（同一品类、对立结论、均高权威背书）说明分歧主要来自<b>目标人群与价格带</b>两个变量，而不是谁对谁错。对号入座，而不是照搬任何一方：
+          <div class="tags">
+            <span>目标人群：敏感人群重健康 vs 大众重性价比</span>
+            <span>价格带：¥300+ 无雾体验档 vs 低价走量档</span>
+            <span>运营阶段：练手容错 vs 真金白银</span>
+            <span>供应链能力：有无改款/开模资源</span>
+            <span>信息时效：2022 年实测数据可能已过时</span>
+          </div>
+        </div>
+        </div><!-- /vsBody -->
+      </section>
+
+      <!-- ============ 报告：待验证清单 ============ -->
+      <section class="page" id="p-list">
+        <div class="topbar">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/>
+            </svg>
+          </div>
+          <div class="tt">待验证清单<small>备货前逐项核验</small><span class="chip orange" id="ckModeTag" style="margin-left:7px">演示案例</span></div>
+        </div>
+        <div class="demo-banner" id="ckDemoBanner"><i></i><div><b>演示数据：</b>本清单为演示案例的 9 项核验项；真实研判模式下清单由检索结果自动生成。</div></div>
+
+        <div class="check-progress">
+          <div class="bar"><i id="ckBar"></i></div>
+          <div class="n" id="ckNum">已核验 0/9 · 通过 0 · 存疑 0</div>
+        </div>
+
+        <div id="ckGroups">
+        <div class="ck-group">
+          <div class="gh">竞品与同质化 <em>公开经验无法替你回答，先查这三项</em></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">同款密度观察</b><span>目标价位段在售同款数量、首页评论积累量级（手动搜索即可，无需后台工具）</span>
+            <div class="sub">
+              <div class="lbl">官方 / 平台核验入口</div>
+              <div class="links"><a href="https://www.amazon.com/s?k=mini+desk+humidifier" target="_blank">亚马逊同款搜索</a><a href="https://www.amazon.com/Best-Sellers-Home-Kitchen-Humidifiers/zgbs/home-garden" target="_blank">类目 Best Sellers</a></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：同款数量 / 首页评论量级记录或截图存档路径">
+            </div></div><span class="pr p1">优先</span></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">外观专利 <span class="term" onclick="event.stopPropagation();openGlossary()">FTO</span> 初筛</b><span>在 USPTO / Google Patents 检索目标外观，确认改款方案不落入在先专利</span>
+            <div class="sub">
+              <div class="lbl">官方核验入口</div>
+              <div class="links"><a href="https://ppubs.uspto.gov/" target="_blank">USPTO Patent Public Search</a><a href="https://patents.google.com/" target="_blank">Google Patents</a></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：检索式 / 最接近在先专利号 / 律师意见存档">
+            </div></div><span class="pr p1">优先</span></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">模具与改款来源确认</b><span>向工厂确认方案是公模还是独家，公模方案默认可被快速复刻</span>
+            <div class="sub">
+              <div class="lbl">核验入口</div>
+              <div class="links"><span class="chip outline" style="cursor:default">无官方入口 · 要求工厂书面确认公模/独家属性</span><a href="https://s.1688.com/selloffer/offer_search.htm?keywords=%E8%BF%B7%E4%BD%A0%E5%8A%A0%E6%B9%BF%E5%99%A8%20%E5%85%AC%E6%A8%A1" target="_blank">1688 公模流通性交叉比对</a></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：工厂书面回复 / 公模同款链接记录">
+            </div></div><span class="pr p2">次优先</span></div>
+        </div>
+
+        <div class="ck-group">
+          <div class="gh">合规与知识产权 <em>提示≠结论，以官方与专业机构为准</em></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">认证要求清单核验</b><span>FCC 是否强制、买家是否要求 <span class="term" onclick="event.stopPropagation();openGlossary()">UL/ETL</span>、加州 <span class="term" onclick="event.stopPropagation();openGlossary()">Prop 65</span> 适用性 — 已向全网核验：加湿器在美核心为 <span class="term" onclick="event.stopPropagation();openGlossary()">UL 998:2020</span></span>
+            <div class="sub">
+              <div class="lbl">官方核验入口</div>
+              <div class="links"><a href="https://www.ul.com/services" target="_blank">UL 标准与认证服务</a><a href="https://www.fcc.gov/oet/ea/rfdevice" target="_blank">FCC 设备授权</a><a href="https://sellercentral.amazon.com/help/hub/reference/G200164330" target="_blank">亚马逊商品合规要求</a></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：认证机构书面报价 / 适用标准条款存档">
+            </div></div><span class="pr p1">优先</span></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">商标与文案侵权排查</b><span>listing 文案、图片素材不使用他人商标与版权内容</span>
+            <div class="sub">
+              <div class="lbl">官方核验入口</div>
+              <div class="links"><a href="https://tmsearch.uspto.gov/" target="_blank">USPTO 商标检索</a><a href="https://brandservices.amazon.com/" target="_blank">亚马逊品牌注册</a></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：商标检索截图 / 图片素材授权记录">
+            </div></div><span class="pr p2">次优先</span></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">召回信息复核</b><span>CPSC 记录集中在相邻品类除湿机（格力系 2013 年起多次召回、累计约 450 起火灾；2023 年再召回 156 万台）；加湿器本体核心是 UL 998——已全网核验，建议自行复核留档</span>
+            <div class="sub">
+              <div class="lbl">官方核验入口</div>
+              <div class="links"><a href="https://www.cpsc.gov/Recalls" target="_blank">CPSC 召回数据库</a><a href="https://www.saferproducts.gov/" target="_blank">SaferProducts.gov</a></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：CPSC 检索结果截图 / 召回编号">
+            </div></div><span class="pr p3">常规</span></div>
+        </div>
+
+        <div class="ck-group">
+          <div class="gh">差评退货与供应链 <em>决定这个方向是否值得继续</em></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">Top 竞品差评归因</b><span>抽样 50 条差评归类：发霉 / 噪音 / 出雾衰减——判断改进点是否可落地</span>
+            <div class="sub">
+              <div class="lbl">核验入口</div>
+              <div class="links"><span class="chip outline" style="cursor:default">无官方入口 · 手动抽样 Top 5 竞品各 50 条差评</span></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：差评归类表 / 词频统计存档">
+            </div></div><span class="pr p1">优先</span></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">成本与资金测算</b><span>起订量、认证均摊、头程运费、预计退货率下的资金占用上限</span>
+            <div class="sub">
+              <div class="lbl">核验入口</div>
+              <div class="links"><span class="chip outline" style="cursor:default">无官方入口 · 工厂报价 + 货代询价 + 认证机构报价三方对齐</span></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：测算表存档 / 报价单编号">
+            </div></div><span class="pr p2">次优先</span></div>
+          <div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest('.ck').classList.toggle('open')">季节与生命周期确认</b><span>需求是否集中在 Q4，是否存在被新技术（无雾方案）替代的窗口期风险</span>
+            <div class="sub">
+              <div class="lbl">公开查询入口</div>
+              <div class="links"><a href="https://trends.google.com/" target="_blank">Google Trends 趋势验证</a></div>
+              <div class="lbl">核验状态与依据回填</div>
+              <div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>
+              <input type="text" placeholder="回填依据：5 年趋势截图 / 季节指数记录">
+            </div></div><span class="pr p3">常规</span></div>
+        </div>
+        </div><!-- /ckGroups -->
+
+        <div class="handoff">
+          <div class="k">衔接下一步 · 工具链第一环</div>
+          <div class="v">完成本清单后，若决定继续，请用数据型工具补齐四项量化指标</div>
+          <div class="d">本工具负责「排雷」：先弄清公开经验里的坑与信息缺口；量化判断交给卖家精灵等数据工具。先排雷，再量化，是本工具在工具链中的位置。</div>
+          <div class="mt"><span>① 同款密度</span><span>② 价格带分布</span><span>③ 评论量级</span><span>④ 核心关键词搜索量</span></div>
+        </div>
+
+        <div class="cta-bar">
+          <button class="btn pri" onclick="toast('已保存核验进度，补充信息后可重新生成报告')">保存进度，稍后继续核验</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 使用须知弹层 ============ -->
+    <div class="mask" id="noticeMask">
+      <div class="notice">
+        <h2>使用须知</h2>
+        <div class="lead">本工具是选品前的公开经验调研辅助，当前为演示版本。继续使用即表示你接受以下说明。</div>
+
+        <div class="trust">
+          <div class="tt">本工具如何尽量做到可靠</div>
+          <ul>
+            <li><b>来源可追溯</b>每条线索都来自知乎公开讨论原文，可回到出处逐条核对，不给无出处的“黑箱”结论。</li>
+            <li><b>多源交叉验证</b>至少 2 位不同作者的经验相互印证，才标记为较高的可信度档位。</li>
+            <li><b>噪声自动过滤</b>推广带货内容与低相关信息会被识别并移出研判，不混入结论。</li>
+            <li><b>拿不准就明说</b>证据不足时不硬下结论，一律标记“线索有限，待核验”。</li>
+          </ul>
+        </div>
+
+        <div class="bt">同时，请知悉三条使用边界</div>
+        <ul>
+          <li>研判结果基于知乎公开讨论与用户自填信息整理，可能存在错漏与过时内容，不能证明或否定任何品类机会，不代表真实市场情况。</li>
+          <li>本工具不预测爆款、不输出成功率与真实销量，不做确定性备货建议；界面中的数值均为演示数据。</li>
+          <li>合规、认证、商标、专利、税务等事项仅做风险提示，一切以官方渠道与专业机构的核验为准；工具不对研判结果及使用后果承担责任。</li>
+        </ul>
+        <div class="hr"></div>
+        <div class="ck-t">阅读确认</div>
+        <div class="ck-d">请阅读上方三条声明，再回答以下问题。全部答对后才能确认继续。</div>
+
+        <div class="quiz" id="q1">
+          <div class="q"><em>1.</em>本工具的研判结果，能否直接作为备货或上架依据？</div>
+          <div class="opt" data-q="1" data-ok="0" onclick="pick(this)"><span class="rd"></span>能，风险研判通过即可投入</div>
+          <div class="opt" data-q="1" data-ok="1" onclick="pick(this)"><span class="rd"></span>不能，只是调研参考，仍需逐项自行核验</div>
+          <div class="fb">再想想——声明第 2 条</div>
+        </div>
+
+        <div class="quiz" id="q2">
+          <div class="q"><em>2.</em>界面中的数值与经验线索属于什么性质？</div>
+          <div class="opt" data-q="2" data-ok="0" onclick="pick(this)"><span class="rd"></span>真实市场数据，可直接引用</div>
+          <div class="opt" data-q="2" data-ok="1" onclick="pick(this)"><span class="rd"></span>演示数据与模拟示例，不代表真实市场</div>
+          <div class="fb">再想想——声明第 2 条</div>
+        </div>
+
+        <div class="quiz" id="q3">
+          <div class="q"><em>3.</em>涉及认证、专利、税务等事项，应以什么为准？</div>
+          <div class="opt" data-q="3" data-ok="1" onclick="pick(this)"><span class="rd"></span>以官方渠道与专业机构的核验结果为准</div>
+          <div class="opt" data-q="3" data-ok="0" onclick="pick(this)"><span class="rd"></span>以本工具给出的风险提示为准</div>
+          <div class="fb">再想想——声明第 3 条</div>
+        </div>
+
+        <div class="prog" id="quizProg">已答对 0 / 3 项</div>
+        <div class="full" id="fullStmt">
+          <p><b>完整声明</b>：本工具数据来源限定为用户自填信息与知乎公开可检索内容，接口权限以比赛官方开放能力为准；不接入任何电商平台后台，不抓取非授权平台数据。</p>
+          <p>本工具不构成法律、税务、专利、认证结论，不构成投资或备货建议。继续使用即视为已知悉以上全部内容。</p>
+        </div>
+        <button class="btn pri" id="noticeBtn" disabled onclick="closeNotice()">我已理解以上说明，继续使用</button>
+        <span class="link" onclick="document.getElementById('fullStmt').classList.toggle('open')">阅读完整声明</span>
+      </div>
+    </div>
+
+    <!-- Tabbar -->
+    <nav class="tabbar" id="tabbar" style="display:none">
+      <div class="t on" data-t="p-risk" onclick="switchTab('p-risk',this)">
+        <svg viewBox="0 0 24 24"><path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/></svg>
+        <span>风险研判</span>
+        <div class="bdg">3</div>
+      </div>
+      <div class="t" data-t="p-obs" onclick="switchTab('p-obs',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+        <span>选品观察</span>
+      </div>
+      <div class="t" data-t="p-vs" onclick="switchTab('p-vs',this)">
+        <svg viewBox="0 0 24 24"><path d="M8 7h13M8 7l4-4M8 7l4 4"/><path d="M16 17H3M16 17l-4-4M16 17l-4 4"/></svg>
+        <span>观点分歧</span>
+      </div>
+      <div class="t" data-t="p-list" onclick="switchTab('p-list',this)">
+        <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2"/></svg>
+        <span>待验证清单</span>
+        <div class="bdg">9</div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const RISKS = [
+  { nm:'同质化与跟风', lvl:'hi', lv:'高关注',
+    tx:'卖点停留在规格堆叠，公模方案改款成本接近零。多位卖家自述「新品起量后被低价跟款」，但暂无带链接的公开跟款案例，已列入清单核验。',
+    evi:['卖家自述 ×2','全网核验：跟卖投诉入口'], rule:'触发：多卖家自述一致 + 平台规则侧跟卖投诉入口可核；真实跟款案例缺链接 → 进清单核验',
+    cred:'经验共识（卖家自述 ×2 + 平台规则侧可核）', cks:[0,1,2] },
+  { nm:'合规与知识产权', lvl:'hi', lv:'高关注',
+    tx:'电子类涉及 FCC，部分买家要求 UL/ETL；公开案例中存在外观专利投诉导致下架的翻车记录。需专业机构确认，工具只做提示。【真实核验 11-23】全网检索确认：UL 998:2020 为亚马逊北美站加湿器上架审核关键文件，CPSC 对带电带水产品召回监管严格（相邻品类案例：格力系除湿机 2013 年起多次召回，累计报告约 450 起火灾、逾 1,900 万美元损失，2023 年警告称或涉 4 例死亡——数字据 CPSC 召回公告及 2025 年刑事判决陈述，仅说明监管力度，不代表加湿器本体）。',
+    evi:['知产卖家自述 ×2','全网核验：UL998/CPSC'], rule:'触发：专利投诉下架经验 ×2 + 官方召回记录可追溯（相邻品类已标注）',
+    cred:'卖家自述 ×2，全网核验一致', cks:[3,4,5] },
+  { nm:'差异化可防守性', lvl:'mid', lv:'待观察',
+    tx:'「静音+容量+夜灯」组合无法构成防守。可拆洗水箱、无雾方案有防守空间，但意味着成本结构与认证要求变化。',
+    evi:['工程师观点 ×1','真机实测 ×1'], rule:'两源结论相反未消解 → 上限「待观察」（矛盾未消解不升档）',
+    cred:'两源结论相反 · 待消解', cks:[1,2] },
+  { nm:'需求线索强度', lvl:'mid', lv:'待观察',
+    tx:'场景真实且常年存在（秋冬干燥、办公桌面），公开讨论热度不低；但缺少后台数据，无法判断需求规模与竞争饱和度。',
+    evi:['经验共识 ×2（演示问答 👍987 / 👍1,532 · 待真实采集）'], rule:'上限「待观察」：仅经验层面一致，无量化数据支撑',
+    cred:'经验共识，但强度未知' },
+  { nm:'差评与退货隐患', lvl:'mid', lv:'待观察',
+    tx:'差评集中在发霉难清洗、噪音虚标、出雾衰减三处——既是风险也是明确的改进方向，需抽样复核竞品差评验证。',
+    evi:['买家实测 ×1','行业拆解 ×2'], rule:'上限「待观察」：买家侧单来源 + 行业拆解旁证，未经抽样复核',
+    cred:'单来源买家实测（杜鹃花 👍1）+ 行业拆解旁证', cks:[6] },
+  { nm:'供应链与库存', lvl:'mid', lv:'待观察',
+    tx:'公模供货价格透明、起订量门槛低是优势；但改款/开模方案的最小起订量与账期未知，需向工厂确认。',
+    evi:['演示经验帖 ×1','信息缺口 ×2（MOQ/账期需工厂确认）'], rule:'触发：信息缺口为主，经验覆盖不足',
+    cred:'单来源卖家自述 → 已降级标注', cks:[7] },
+  { nm:'生命周期与窗口期', lvl:'lo', lv:'低关注',
+    tx:'桌面场景不依赖热点，暂无明显的品类衰退信号；需留意无雾冷蒸发技术下沉对超声波方案的替代。',
+    evi:['单来源观点 ×1（工程师指南 👍140 提及无雾替代）'], rule:'触发：单来源观点，未见反证',
+    cred:'单来源 → 待核验', cks:[8] },
+  { nm:'信息完整度', lvl:'lo', lv:'低关注',
+    tx:'公开经验已覆盖主要风险面；缺失项（同款密度、认证细节、模具来源）已整理进待验证清单，可逐步补齐。',
+    evi:['系统判断'], rule:'系统判断：非线索类维度',
+    cred:'—' }
+];
+
+const STAGE_TIPS = {
+  '仅有想法':'仅有想法：建议先做类目经验扫描，再决定要不要深入。',
+  '初步调研':'初步调研：重点是竞品同款、评论痛点、合规类目三件事。',
+  '已有样品/货源':'已有样品/货源：重点是样品与痛点的匹配度、成本、材质与退货风险。',
+  '准备上架':'准备上架：重点是认证齐全、listing 合规、首批库存资金上限。'
+};
+
+const STAGE_NOTES = {
+  '仅有想法':[
+    ['重点','先判断「这个方向值不值得继续调研」，而不是急着找货源'],
+    ['缺口','竞品同款密度、合规要求、退货差评原因——目前全部缺失'],
+    ['下一步','完成清单中「竞品与同质化」组的 3 项核验，再决定是否打样']],
+  '初步调研':[
+    ['重点','把公开经验中的风险线索与数据型工具的量化结果对齐，互相印证'],
+    ['缺口','同款密度与评论量级目前只有主观印象，缺数据支撑'],
+    ['下一步','优先核验「外观专利 FTO」与「认证要求清单」，任一卡住就换方向']],
+  '已有样品/货源':[
+    ['重点','验证样品是否命中公开经验中的差评痛点（发霉 / 噪音 / 出雾衰减）'],
+    ['缺口','样品实测数据还没与竞品差评归因做对照'],
+    ['下一步','先做 14 天样品实测 + 50 条差评抽样，再谈首批起订量']],
+  '准备上架':[
+    ['重点','认证齐全、listing 合规、首批资金上限三件事逐项过'],
+    ['缺口','商标排查与召回复核未留档，上架后可能被投诉'],
+    ['下一步','清单 9 项全部达到「通过 / 存疑有对策」之前，不发货']]
+};
+function renderStageNote(stage){
+  const box=document.getElementById('stageNoteBody');
+  let rows=(STAGE_NOTES[stage]||STAGE_NOTES['仅有想法']);
+  /* 真实模式：差评痛点词跟包内类目走（不再固定写加湿器的发霉/出雾衰减） */
+  if(curPack&&curPack.obj){
+    const cat=curPack.obj.cat||'';
+    const hit=Object.keys(CAT_PAIN).find(k=>cat.indexOf(k)>=0);
+    const pain=hit?CAT_PAIN[hit]:'质量与描述不符';
+    rows=rows.map(r=>[r[0],String(r[1]).replace(/发霉 \/ 噪音 \/ 出雾衰减/g,pain)]);
+  }
+  /* 清单项数动态：演示 9 项 / 真实模式 4–6 项 */
+  const ckN=Math.max(1,document.querySelectorAll('#ckGroups .ck').length||9);
+  rows=rows.map(r=>[r[0],String(r[1]).replace(/清单 9 项/g,'清单 '+ckN+' 项')]);
+  box.innerHTML=rows.map(r=>`<div class="r"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+}
+
+/* ============ 使用须知 ============ */
+const QUIZ_OK={};
+function openNotice(){
+  document.getElementById('noticeMask').classList.add('show');
+}
+function closeNotice(){
+  document.getElementById('noticeMask').classList.remove('show');
+  sessionStorage.setItem('risklens_notice_v1','1');
+}
+function pick(el){
+  const q=el.dataset.q, ok=el.dataset.ok==='1';
+  const quiz=document.getElementById('q'+q);
+  quiz.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel','wrong'));
+  el.classList.add('sel');
+  const fb=quiz.querySelector('.fb');
+  if(ok){
+    QUIZ_OK[q]=true;
+    el.classList.add('right');
+    quiz.querySelectorAll('.opt').forEach(o=>o.classList.add('lock'));
+    fb.classList.remove('show');
+  }else{
+    el.classList.add('wrong');
+    fb.classList.add('show');
+    setTimeout(()=>el.classList.remove('wrong','sel'),450);
+    return;
+  }
+  const n=Object.keys(QUIZ_OK).length;
+  document.getElementById('quizProg').textContent='已答对 '+n+' / 3 项';
+  if(n===3){
+    const b=document.getElementById('noticeBtn');
+    b.disabled=false;
+  }
+}
+if(!sessionStorage.getItem('risklens_notice_v1')){
+  document.getElementById('noticeMask').classList.add('show');
+}
+
+/* ============ 交互 ============ */
+function segInit(id, cb){
+  const seg=document.getElementById(id);
+  seg.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      cb && cb(b.textContent);
+    });
+  });
+}
+segInit('segSite');
+segInit('segStage', t=>{
+  document.getElementById('stageTip').textContent = STAGE_TIPS[t]||'';
+  renderStageNote(t);
+});
+
+document.getElementById('optHead').addEventListener('click', function(){
+  this.classList.toggle('open');
+  document.getElementById('optBox').classList.toggle('open');
+});
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function collectForm(){
+  const name=document.getElementById('fName').value.trim()||'未命名产品';
+  /* 防旧包顶替：包里的产品名与当前表单不一致时明确提示，不再静悄悄串数据 */
+  if(curPack&&curPack.obj&&curPack.obj.name&&curPack.obj.name!==name){
+    toast('当前显示的是「'+curPack.obj.name+'」的检索结果，与「'+name+'」不符，请重新检索');
+  }
+  const stBtn=document.querySelector('#segStage button.on');
+  const stage=stBtn?stBtn.textContent:'仅有想法';
+  const siteBtn=document.querySelector('#segSite button.on');
+  const site=siteBtn?siteBtn.textContent:'美国站';
+  const cat=document.getElementById('fCat').value;
+  const desc=document.getElementById('fDesc').value.trim()||'（未填写）';
+  const sell=document.getElementById('fSell').value.trim()||'（未填写）';
+  document.getElementById('rName').textContent=name;
+  document.getElementById('rStage').textContent=stage;
+  document.getElementById('rSite').textContent=site;
+  document.getElementById('rCat').textContent=cat;
+  document.getElementById('rDesc').textContent=desc;
+  document.getElementById('rSell').textContent=sell;
+  document.getElementById('obsStageTag').textContent='阶段：'+stage;
+  renderStageNote(stage);
+  /* 防穿帮：演示模式下产品与固定案例不符时，报告顶部必须提示 */
+  if(typeof checkDemoWarn==='function')checkDemoWarn();
+}
+
+function skipLoading(){
+  /* 有真实研判包时，先看示例报告 = 明确切回演示态（清包），杜绝半真半假 */
+  if(curPack){restoreCurated();toast('已切回演示案例（真实研判包已清空）');}
+  collectForm();showReport();
+}
+function expandHiRisks(){
+  document.querySelectorAll('#riskPanel .risk-row').forEach(r=>{
+    if(r.querySelector('.lvl').classList.contains('hi')) r.classList.add('open');
+  });
+  const panel=document.querySelector('#p-risk .sec-h');
+  if(panel) panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function gotoList(){ switchTab('p-list',document.querySelectorAll('#tabbar .t')[3]); }
+function openGlossary(){
+  switchTab('p-risk',document.querySelectorAll('#tabbar .t')[0]);
+  const g=document.getElementById('glossaryFold');
+  g.classList.add('open');
+  g.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function showReport(){
+  renderRisks();
+  go('p-risk');
+  document.getElementById('tabbar').style.display='flex';
+  document.querySelectorAll('#tabbar .t').forEach(t=>t.classList.toggle('on', t.dataset.t==='p-risk'));
+  document.querySelector('.viewport').scrollTop=0;
+}
+
+function backToForm(){
+  document.getElementById('tabbar').style.display='none';
+  go('p-form');
+}
+
+function switchTab(id, el){
+  go(id);
+  document.querySelectorAll('#tabbar .t').forEach(t=>t.classList.toggle('on', t===el));
+}
+
+function renderRisks(){
+  document.getElementById('riskPanel').innerHTML = RISKS.map((r,i)=>`
+    <div class="risk-row ${r.lvl==='hi'?'':''}" onclick="this.classList.toggle('open')">
+      <div class="head">
+        <span class="nm">${r.nm}</span>
+        <span class="lvl ${r.lvl}">${r.lv}</span>
+        <span class="chev">›</span>
+      </div>
+      <div class="body">
+        <div class="tx">${r.tx}</div>
+        <div class="evi">${r.evi.map(e=>`<span class="chip outline">${e}</span>`).join('')}</div>
+        <div class="evi" style="margin-top:5px"><span class="chip blue">触发依据：${r.rule}</span><span class="chip purple">可信度：${r.cred}</span></div>
+        ${r.cks&&r.cks.length?`<div class="evi" style="margin-top:5px"><span class="chip outline ckstat" data-cks="${r.cks.join(',')}">关联清单核验 0/${r.cks.length}</span></div>`:''}
+      </div>
+    </div>`).join('');
+  updateRiskCkStats();
+}
+
+/* 清单闭环：勾选 = 核验通过；状态可切换 未核验 / 通过 / 存疑。
+   演示模式与真实研判模式的清单各自独立持久化（key 分开），互不污染。 */
+let CK_KEY='risklens_ck_v1';
+/* 清单内容会在两种模式间整体替换，输入回填用事件委托，只绑定一次 */
+document.getElementById('p-list').addEventListener('input',e=>{
+  if(e.target&&e.target.matches&&e.target.matches('.sub input'))saveCkState();
+});
+const DEMO_CK_HTML=document.getElementById('ckGroups').innerHTML;
+function saveCkState(){
+  const st={};
+  document.querySelectorAll('#p-list .ck').forEach((ck,i)=>{
+    const s=ck.classList.contains('done')?1:ck.classList.contains('doubt')?2:0;
+    const link=ck.querySelector('.sub input')?ck.querySelector('.sub input').value:'';
+    if(s||link) st[i]={s,link};
+  });
+  try{ localStorage.setItem(CK_KEY,JSON.stringify(st)); }catch(e){}
+}
+function applyCkState(){
+  let st={};
+  try{ st=JSON.parse(localStorage.getItem(CK_KEY)||'{}'); }catch(e){}
+  document.querySelectorAll('#p-list .ck').forEach((ck,i)=>{
+    ck.classList.remove('done','doubt');
+    const inp=ck.querySelector('.sub input');if(inp)inp.value='';
+    const it=st[i]; if(!it) {ckSyncButtons(ck);return;}
+    if(it.s===1) ck.classList.add('done');
+    if(it.s===2) ck.classList.add('doubt');
+    if(it.link&&inp) inp.value=it.link;
+    ckSyncButtons(ck);
+  });
+  updateCkProgress();
+}
+function loadCkState(){applyCkState();}
+function ckToggleDone(el){
+  el.classList.remove('doubt');
+  el.classList.toggle('done');
+  ckSyncButtons(el);
+  saveCkState();
+  updateCkProgress();
+}
+function ckSet(btn,s){
+  const ck=btn.closest('.ck');
+  ck.classList.remove('done','doubt');
+  if(s===1) ck.classList.add('done');
+  if(s===2) ck.classList.add('doubt');
+  ckSyncButtons(ck);
+  saveCkState();
+  updateCkProgress();
+}
+function ckSyncButtons(ck){
+  const s=ck.classList.contains('done')?1:ck.classList.contains('doubt')?2:0;
+  ck.querySelectorAll('.st button').forEach(b=>{
+    const on=+b.dataset.s===s;
+    b.classList.toggle('on',on);
+    b.classList.toggle('ok',on&&s===1);
+    b.classList.toggle('doubt',on&&s===2);
+  });
+}
+function updateCkProgress(){
+  const all=document.querySelectorAll('#p-list .ck');
+  const done=document.querySelectorAll('#p-list .ck.done').length;
+  const doubt=document.querySelectorAll('#p-list .ck.doubt').length;
+  document.getElementById('ckNum').textContent=`已核验 ${done+doubt}/${all.length} · 通过 ${done} · 存疑 ${doubt}`;
+  document.getElementById('ckBar').style.width=((done+doubt)/all.length*100)+'%';
+  updateRiskCkStats();
+}
+/* 核验结果回写风险维度卡：闭环不止于清单 */
+function updateRiskCkStats(){
+  const cks=[...document.querySelectorAll('#p-list .ck')];
+  document.querySelectorAll('.ckstat').forEach(ch=>{
+    const idx=ch.dataset.cks.split(',').map(Number);
+    const verified=idx.filter(i=>cks[i]&&(cks[i].classList.contains('done')||cks[i].classList.contains('doubt'))).length;
+    const pass=idx.filter(i=>cks[i]&&cks[i].classList.contains('done')).length;
+    ch.textContent=`关联清单核验 ${verified}/${idx.length} · 通过 ${pass}${verified===idx.length?' · 已闭环':''}`;
+    ch.classList.toggle('green',verified===idx.length);
+    ch.classList.toggle('outline',verified!==idx.length);
+  });
+}
+loadCkState();
+
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div');t.id='toast';
+    t.style.cssText='position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:rgba(31,35,41,.94);color:#fff;font-size:11.5px;padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;z-index:99;max-width:82%;text-align:center;line-height:1.5;pointer-events:none;';
+    document.querySelector('.phone').appendChild(t);
+  }
+  t.textContent=msg;
+  requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';});
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(20px)';},2200);
+}
+/* ============ live → 主原型 研判包联动（v2：真实数据进得来，数据不足说得清） ============
+   live 批量检索后写入 risklens_clues_v1（v2 研判包）；主页面只认这个包。
+   三条铁律：包里有什么说什么，没有就写「未覆盖 / 待验证」；演示数据永远打标签；
+   只有 1–2 条线索时，档位最高只能到「待观察」。?demo=1 强制走演示案例（应急回退）。 */
+const FORCE_DEMO=new URLSearchParams(location.search).get('demo')==='1';
+const VERDICT_HI='同质化风险偏高，建议先完成高优先级核验，再决定是否继续投入';
+const FALLBACK_TX='该类目公开经验暂无量化数据，已列入待验证清单';
+const DIM_ORDER=['同质化与跟风','合规与知识产权','差异化可防守性','需求线索强度','差评与退货隐患','供应链与库存','生命周期与窗口期','信息完整度'];
+const LIVE_CRED={'consensus':['多源一致','green'],'endorsed':['机构背书','green'],'corrected':['已修正','blue'],'single':['单来源待核验','orange']};
+const LIVE_TYPE={'真实案例':'真实案例','机构科普':'机构科普','个人观点':'个人观点','经验帖':'经验帖'};
+let curPack=null;
+function escLive(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmtPackTime(ts){const d=new Date(ts||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+/* 旧版 v1 包兼容升级为 v2 */
+function normalizePack(p){
+  if(p&&p.v===2)return p;
+  if(!p||!Array.isArray(p.clues))return null;
+  const usable=p.clues.length;
+  return {v:2,ts:p.ts,obj:null,kws:[p.q].filter(Boolean),
+    steps:{raw:usable,dedup:usable,removed:0,usable:usable},
+    status:usable>=3?'ok':'few',clues:p.clues,sigCounts:p.sigCounts||{}};
+}
+/* 报告页顶部横幅：真实包生效时绝不能让「演示数据」横幅挂着（防造假观感） */
+function syncTopBanner(pack){
+  const d=document.getElementById('demoBanner'),l=document.getElementById('liveBanner');
+  if(!d||!l)return;
+  if(!pack){d.style.display='';l.style.display='none';return;}
+  d.style.display='none';l.style.display='';
+  const conf={
+    ok:['#F0F6FE','#CBE0FA','var(--blue)','来自 live 真实检索',' · 可用 '+pack.steps.usable+' 条'],
+    few:['#F0F6FE','#CBE0FA','var(--blue)','来自 live 真实检索 · 线索有限',' · 可用 '+pack.steps.usable+' 条'],
+    none:['#FDF6E7','#F3E3C2','var(--orange)','本次检索未获得可用线索',''],
+    error:['#FCECEB','#F5C6C3','var(--red)','检索失败，未获取到公开经验','']
+  }[pack.status]||['#F0F6FE','#CBE0FA','var(--blue)','来自 live 真实检索',' · 可用 '+pack.steps.usable+' 条'];
+  l.style.background=conf[0];l.style.borderColor=conf[1];
+  document.getElementById('liveBannerDot').style.background=conf[2];
+  document.getElementById('liveBannerB').textContent=conf[3];
+  document.getElementById('liveBannerMid').textContent=conf[4];
+  document.getElementById('liveBannerT').textContent=fmtPackTime(pack.ts);
+}
+/* 用包里的 obj 回填报告头与表单（不依赖表单输入框，带回即所见一致） */
+function applyPackToHeader(obj,pack){
+  if(!obj)return;
+  if(obj.name){document.getElementById('fName').value=obj.name;document.getElementById('rName').textContent=obj.name;}
+  if(obj.cat){
+    const sel=document.getElementById('fCat');
+    if([...sel.options].some(o=>o.value===obj.cat||o.text===obj.cat))sel.value=obj.cat;  /* 无匹配项时保留原选择，不置空 */
+    document.getElementById('rCat').textContent=obj.cat;
+  }
+  if(obj.stage){
+    document.getElementById('rStage').textContent=obj.stage;
+    const ot=document.getElementById('obsStageTag');if(ot)ot.textContent='阶段：'+obj.stage;
+    const btns=[...document.querySelectorAll('#segStage button')];
+    const hitB=btns.find(b=>b.textContent===obj.stage);
+    btns.forEach(b=>b.classList.toggle('on',b===hitB));
+    if(!hitB&&btns[0])btns[0].classList.add('on');   /* 兜底：词表外阶段不置空 */
+    if(typeof renderStageNote==='function')renderStageNote(obj.stage);
+  }
+  if(obj.sell){document.getElementById('fSell').value=obj.sell;document.getElementById('rSell').textContent=obj.sell;}
+  /* meta 行与描述同步为真实口径，绝不留加湿器演示文案（穿帮点） */
+  if(pack){
+    const usable=pack.steps?pack.steps.usable:0;
+    document.getElementById('rMeta').innerHTML='<span id="rSite">美国站</span> · <span id="rCat">'+escLive(obj.cat||'未填类目')+'</span> · 阶段：<b id="rStage">'+escLive(obj.stage||'未填阶段')+'</b><br>来自 live 真实检索 · '+fmtPackTime(pack.ts)+' · 本批 '+((pack.steps&&pack.steps.raw)||0)+' 条 / 可用 '+usable+' 条 · 附来源链接';
+  }
+  document.getElementById('rDesc').textContent=obj.desc?obj.desc:'（未填写）';
+}
+function checkDemoWarn(){
+  const w=document.getElementById('demoWarn');
+  if(!w)return;
+  const name=(document.getElementById('rName').textContent||'').trim();
+  const show=!curPack&&!!name&&name!=='迷你桌面加湿器';
+  w.style.display=show?'':'none';
+  if(show)document.getElementById('demoWarnName').textContent=name;
+}
+/* 演示态：清空真实线索区、还原静态演示卡 / 演示清单与原研判句 */
+function setDemoState(){
+  curPack=null;
+  document.getElementById('liveClueZone').innerHTML='';
+  document.getElementById('curatedClues').style.display='';
+  document.getElementById('clueSrcTag').textContent='知乎公开内容 · 2026-11-23 ~ 12-06 三次采集 · 12 条 · 附来源';
+  const rt=document.getElementById('rpanelTag');if(rt)rt.textContent='点击展开线索与触发依据 · 共 8 项 · 演示数据';
+  const tv=document.getElementById('topVerdict');if(tv)tv.textContent=VERDICT_HI;
+  /* 清单回到演示案例 9 项，并按演示 key 恢复核验进度 */
+  document.getElementById('ckGroups').innerHTML=DEMO_CK_HTML;
+  CK_KEY='risklens_ck_v1';
+  applyCkState();
+  const mt=document.getElementById('ckModeTag');
+  if(mt){mt.textContent='演示案例';mt.className='chip orange';}
+  document.getElementById('ckDemoBanner').style.display='';
+  renderRisks();
+  checkDemoWarn();
+  syncTopBanner(null);
+  /* 还原报告头 meta / 描述为演示口径 */
+  document.getElementById('rMeta').innerHTML=META_DEMO;
+  document.getElementById('rDesc').textContent=document.getElementById('fDesc').value||'（未填写）';
+  /* 报告头 / 表单一并回固定演示案例，杜绝「演示卡 + 真实产品名」穿帮 */
+  document.getElementById('fName').value='迷你桌面加湿器';
+  document.getElementById('rName').textContent='迷你桌面加湿器';
+  const selD=document.getElementById('fCat');
+  if([...selD.options].some(o=>o.text==='家居厨房 › 小家电'))selD.value='家居厨房 › 小家电';
+  document.getElementById('rCat').textContent='家居厨房 › 小家电';
+  document.getElementById('fSell').value='静音 ≤30dB、大容量、Type-C 供电、小夜灯';
+  document.getElementById('rSell').textContent='静音 ≤30dB、大容量、Type-C 供电、小夜灯';
+  const stB=[...document.querySelectorAll('#segStage button')];
+  stB.forEach((b,i)=>b.classList.toggle('on',i===0));
+  document.getElementById('rStage').textContent='仅有想法';
+  const ot2=document.getElementById('obsStageTag');if(ot2)ot2.textContent='阶段：仅有想法';
+  if(typeof renderStageNote==='function')renderStageNote('仅有想法');
+  /* 观点分歧页 / 加工链路卡还原为演示版本 */
+  if(typeof VS_DEMO!=='undefined')document.getElementById('vsBody').innerHTML=VS_DEMO;
+  ['hiDemoBlock','obsDemoBlock','sugDemoBlock'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='';});
+  /* 已过滤横幅：真实模式重新生成文案，恢复演示时还原原文案 */
+  const af=document.getElementById('adFilterBanner');
+  if(af){af.style.display='';af.innerHTML=ADFILTER_DEMO;}
+  if(typeof PIPE_DEMO!=='undefined'){
+    Object.keys(PIPE_DEMO).forEach(id=>{
+      if(id==='pipeTrace'){const e=document.getElementById('pipeTrace');if(e)e.style.display='';}
+      else{const e=document.getElementById(id);if(e)e.innerHTML=PIPE_DEMO[id];}
+    });
+  }
+}
+function renderLiveClues(){
+  let rawPack=null;
+  try{rawPack=JSON.parse(localStorage.getItem('risklens_clues_v1')||'null');}catch(e){}
+  if(FORCE_DEMO)rawPack=null;
+  curPack=normalizePack(rawPack);
+  if(!curPack){setDemoState();return;}
+  const pack=curPack;
+  const zone=document.getElementById('liveClueZone');
+  const dstr=fmtPackTime(pack.ts);
+  const kwStr=(pack.kws||[]).slice(0,3).join(' / ')+((pack.kws||[]).length>3?' …':'');
+  const obj=pack.obj||{};
+  const usable=pack.steps?pack.steps.usable:(pack.clues||[]).length;
+  /* 1. 按状态分四种显示，不许混 */
+  let bannerHtml='',sugHtml='';
+  if(pack.status==='none'){
+    bannerHtml='<div class="demo-banner" style="background:#FDF6E7;border-color:#F3E3C2"><i style="background:var(--orange)"></i><div><b>本次检索未获得可用线索</b>（全为推广 / 低相关）· '+dstr+
+      ' · <span style="cursor:pointer;text-decoration:underline" onclick="restoreCurated()">恢复演示</span></div></div>';
+    const on=obj.name||'产品';
+    sugHtml='<div class="expline" style="border-color:#F3E3C2"><div class="ch"><span class="chip outline">建议换一组词重搜</span>'+
+      [on+' 怎么样',on+' 好用吗',on+' 吐槽'].map(s=>'<span class="chip orange" style="cursor:pointer" onclick="gotoLive()">'+escLive(s)+'</span>').join('')+'</div>'+
+      '<div class="ft"><span>点击任意词跳转 live 重搜（自动带入产品信息）</span></div></div>';
+  }else if(pack.status==='error'){
+    bannerHtml='<div class="demo-banner" style="background:#FCECEB;border-color:#F5C6C3"><i style="background:var(--red)"></i><div><b>检索失败</b>，未获取到公开经验（额度或网络原因）· '+dstr+
+      ' · <span style="cursor:pointer;text-decoration:underline" onclick="gotoLive()">去 live 重试</span>'+
+      ' · <span style="cursor:pointer;text-decoration:underline" onclick="restoreCurated()">恢复演示</span></div></div>';
+  }else{
+    const few=pack.status==='few';
+    bannerHtml='<div class="demo-banner" style="background:#F0F6FE;border-color:#CBE0FA"><i style="background:var(--blue)"></i><div><b>来自 live 真实检索</b> · '+dstr+
+      ' · 关键词「'+escLive(kwStr)+'」· 本批 '+pack.steps.raw+' 条 / 可用 '+usable+' 条'+
+      (few?'（线索有限，全站最高档位：待观察）':'')+
+      ' · <span style="cursor:pointer;text-decoration:underline" onclick="restoreCurated()">恢复演示</span></div></div>';
+  }
+  const clueHtml=(pack.clues||[]).map(c=>{
+    const cr=LIVE_CRED[c.cred]||LIVE_CRED.single;
+    const dims=(c.dims||[]).map(d=>'<span class="chip outline">'+escLive(d)+'</span>').join('');
+    return '<div class="expline" style="border-color:#CBE0FA">'+
+      '<div class="ch"><span class="chip blue">真实线索</span><span class="chip purple">'+escLive(LIVE_TYPE[c.type]||'经验帖')+'</span><span class="chip '+cr[1]+'">'+cr[0]+'</span>'+dims+'</div>'+
+      '<div class="tx"><b>'+escLive(c.title)+'</b></div>'+
+      '<div class="ft"><span>'+escLive(c.author)+(c.badge?' · '+escLive(c.badge):'')+' · 👍 '+(c.voteUp||0)+' · '+escLive(c.scope==='global'?'全网搜索':'知乎搜索')+'</span>'+
+      (c.url?'<a class="src" href="'+escLive(c.url)+'" target="_blank">原文 ›</a>':'')+'</div></div>';
+  }).join('');
+  zone.innerHTML=bannerHtml+sugHtml+clueHtml;
+  document.getElementById('curatedClues').style.display='none';
+  document.getElementById('clueSrcTag').textContent=
+    (pack.status==='ok'||pack.status==='few')?('来自 live 真实检索 · '+dstr+' · 可用 '+usable+' 条'):('本次检索未获得可用线索 · '+dstr);
+  /* 2. 风险卡 + 顶部研判句全部由包生成 */
+  const rows=renderRealRisks(pack);
+  renderRealChecklist(pack,rows);
+  renderRealVs(pack);
+  /* 加工链路卡同步为本批真实数字（demo 文案由 setDemoState 还原） */
+  const ckN2=Math.max(1,document.querySelectorAll('#ckGroups .ck').length);
+  const hitDims=rows.filter(r=>r.n>0).length;
+  const removedN=pack.steps?pack.steps.removed:0;
+  const ps=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h;};
+  ps('pipeSum','5 步链路：本批 '+pack.steps.raw+' 条 → 清洗后 '+usable+' 条 → '+hitDims+' 个维度命中 → 正反观点分侧 → 清单 '+ckN2+' 项 · 点击展开全程可追溯');
+  ps('pipeStep1','<b>检索公开讨论</b>　<i>'+pack.steps.raw+' 条原始结果</i>（关键词「'+escLive(kwStr)+'」），同链接 / 同标题去重后 '+pack.steps.dedup+' 条');
+  ps('pipeStep2','<b>自动聚类痛点</b>　归入 <i>8 个风险维度</i>，本批命中 <i>'+hitDims+' 个</i>，逐条打证据等级');
+  ps('pipeStep3','<b>识别对立观点</b>　按可信度与立场分侧归纳（见「观点分歧」页）');
+  ps('pipeStep4','<b>抽取风险点</b>　<i>'+usable+' 条</i>可用线索逐条定级，推广 / 低相关已剔除 '+removedN+' 条');
+  ps('pipeStep5','<b>进入待验证清单</b>　<i>'+ckN2+' 项</i> 无法由公开经验回答的问题，附官方核验入口');
+  const pt=document.getElementById('pipeTrace');if(pt)pt.style.display='none';
+  /* 策展的加湿器演示块在真实模式下一律隐藏（口径：真实模式不出现其他类目的案例） */
+  ['hiDemoBlock','obsDemoBlock','sugDemoBlock'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+  /* 已过滤横幅不藏：噪声清洗是差异化卖点，用本批真实数字重新生成文案 */
+  const af=document.getElementById('adFilterBanner');
+  if(af&&pack.steps){
+    af.style.display='';
+    af.innerHTML='<i></i><div><b>本批已剔除广告 / 低相关 '+pack.steps.removed+' 条</b>（原始 '+pack.steps.raw+' → 可用 '+pack.steps.usable+'），不计入任何结论的 evidence；逐层计数见下方加工链路。</div>';
+  }
+  const tv=document.getElementById('topVerdict');
+  if(tv)tv.textContent=verdictFor(pack,rows);
+  const rt=document.getElementById('rpanelTag');
+  if(rt)rt.textContent='来自 live 真实检索 · 档位由本批 '+usable+' 条可用线索生成 · 点击展开';
+  if(location.hash==='#live'){
+    setTimeout(()=>{zone.scrollIntoView({behavior:'smooth',block:'start'});},300);
+  }
+  checkDemoWarn();
+  syncTopBanner(pack);
+  /* 带回后落地：用包回填报告头 + 直接跳报告页滚到顶部横幅，用户不再看到空表单 */
+  if(pack.obj&&pack.obj.name){
+    applyPackToHeader(pack.obj,pack);
+    document.getElementById('tabbar').style.display='flex';
+    go('p-risk');
+    document.querySelectorAll('#tabbar .t').forEach(t=>t.classList.toggle('on',t.dataset.t==='p-risk'));
+    document.querySelector('.viewport').scrollTop=0;
+  }
+}
+/* 真实模式清单：由包的「未覆盖 / 待观察」维度自动生成 4–6 条通用核验项；
+   认证词按类目取，演示模式的固定 9 项仅在演示态出现（标题标「演示案例」） */
+const CAT_CERT={'小家电':'UL / ETL / FCC / Prop 65','3C':'FCC / CE','宠物':'FDA / 材质无毒','纺织':'阻燃 / 甲醛','美妆':'FDA / 成分备案'};
+const CAT_PAIN={'小家电':'发霉 / 噪音 / 虚标','3C':'发热 / 兼容性 / 断连','宠物':'掉毛 / 异味 / 卡粮','纺织':'缩水 / 掉色','美妆':'过敏 / 刺激 / 假货'};
+const PR_CLS={1:'p1',2:'p2',3:'p3'},PR_TXT={1:'优先',2:'次优先',3:'常规'};
+function renderRealChecklist(pack,rows){
+  const obj=pack.obj||{};
+  const cat=obj.cat||'', on=obj.name||'产品';
+  const hit=Object.keys(CAT_CERT).find(k=>cat.indexOf(k)>=0);
+  const cert=hit?CAT_CERT[hit]:'目标站强制认证（以平台合规页为准）';
+  const items=[
+    {t:'强制认证核验（'+cert+'）',d:'确认「'+on+'」在目标站的上架合规要求与认证费用区间',links:['https://sellercentral.amazon.com/help/hub/reference/G200164330|亚马逊商品合规要求'],pr:1},
+    {t:'目标价位段同款密度与评论量级',d:'手动搜索目标站点，记录在售同款数量与首页评论积累量级',links:[],pr:1}
+  ];
+  const byNm={};rows.forEach(r=>byNm[r.nm]=r);
+  const DIM_CK={
+    '同质化与跟风':{t:'公模来源与同款跟进确认',d:'向工厂确认方案公模 / 独家属性，公模方案默认可被快速复刻',links:[],pr:2},
+    '合规与知识产权':{t:'商标与文案侵权排查',d:'listing 文案与图片素材不使用他人商标与版权内容',links:['https://tmsearch.uspto.gov/|USPTO 商标检索'],pr:2},
+    '差异化可防守性':{t:'改款成本与认证变化核算',d:'可拆洗 / 无雾等改款方向需重新核算成本结构与认证要求',links:[],pr:2},
+    '需求线索强度':{t:'需求量化补齐',d:'用数据工具补搜索量 / 销量 / 竞争度，公开经验无法量化',links:[],pr:2},
+    '差评与退货隐患':{t:'Top 竞品差评归因抽样 50 条',d:'抽样归类差评，判断改进点是否可落地',links:[],pr:1},
+    '供应链与库存':{t:'MOQ / 账期 / 头程成本测算',d:'工厂报价 + 货代询价 + 认证均摊三方对齐',links:[],pr:2},
+    '生命周期与窗口期':{t:'季节与生命周期确认',d:'Google Trends 查看 5 年趋势与季节集中度',links:['https://trends.google.com/|Google Trends'],pr:3},
+    '信息完整度':{t:'信息缺口补齐',d:'公开经验未覆盖的量化指标已列入，逐项补齐',links:[],pr:3}
+  };
+  Object.keys(DIM_CK).forEach(nm=>{
+    const r=byNm[nm];
+    if(r&&r.lvl!=='hi')items.push(DIM_CK[nm]);
+  });
+  const seen={},out=[];
+  items.forEach(it=>{if(!seen[it.t]&&out.length<6){seen[it.t]=1;out.push(it);}});
+  document.getElementById('ckGroups').innerHTML=
+    '<div class="ck-group"><div class="gh">由本批检索结果生成 <em>未覆盖 / 待观察维度转为待核验项 · 共 '+out.length+' 项</em></div>'+
+    out.map(it=>
+      '<div class="ck"><div class="box" onclick="ckToggleDone(this.parentElement)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div><div class="tx"><b onclick="this.closest(\'.ck\').classList.toggle(\'open\')">'+it.t+'</b><span>'+it.d+'</span>'+
+      '<div class="sub">'+
+        '<div class="lbl">核验入口</div>'+
+        '<div class="links">'+(it.links.length?it.links.map(l=>{const h=l.split('|');return '<a href="'+h[0]+'" target="_blank">'+h[1]+'</a>';}).join(''):'<span class="chip outline" style="cursor:default">无官方入口 · 手动核验并留档</span>')+'</div>'+
+        '<div class="lbl">核验状态与依据回填</div>'+
+        '<div class="st"><button class="on" data-s="0" onclick="ckSet(this,0)">未核验</button><button data-s="1" onclick="ckSet(this,1)">核验通过</button><button data-s="2" onclick="ckSet(this,2)">存疑待查</button></div>'+
+        '<input type="text" placeholder="回填依据：核验记录 / 存档路径">'+
+      '</div></div><span class="pr '+PR_CLS[it.pr]+'">'+PR_TXT[it.pr]+'</span></div>').join('')+'</div>';
+  CK_KEY='risklens_ck_live_v1';
+  applyCkState();
+  const mt=document.getElementById('ckModeTag');
+  if(mt){mt.textContent='来自 live 真实检索';mt.className='chip green';}
+  document.getElementById('ckDemoBanner').style.display='none';
+}
+/* 观点分歧页（真实模式）：由本批线索分侧归纳，条件未知就如实标注，不编造作者背景 */
+function renderRealVs(pack){
+  const body=document.getElementById('vsBody');
+  if(!body)return;
+  const clues=(pack.clues||[]).slice();
+  const obj=pack.obj||{};
+  /* 立场分侧：优先用 /api/analyze（知乎直答）的 AI 归因；不可用时按标题关键词规则兜底。
+     铁律：多源一致且命中风险签名的一律进谨慎侧（那是风险共识，不是支持论据）；
+     判不出立场的不进任何一侧，单列「中立 / 未表态」；不按点赞数分侧（高赞种草文会混进支持侧） */
+  const aiMap={};
+  ((pack.ai&&pack.ai.stances)||[]).forEach(s=>{aiMap[s.i]=s;});
+  const NEG=/别做|别碰|劝退|避雷|踩坑|踩雷|退货|退款|投诉|下架|发霉|虚标|侵权|翻车|吐槽|差评|智商税|割韭菜|垃圾|踩坑/;
+  const POS=/值得|推荐|适合|种草|真香|好用|入手|可以尝试|刚需/;
+  const stanceOf=(idx,c)=>{
+    const ai=aiMap[idx];
+    if(ai)return {st:ai.stance,src:'ai',why:ai.why};
+    const t=(c.title||'')+' '+((c.contentText||'').slice(0,80));
+    const neg=NEG.test(t),pos=POS.test(t);
+    if(c.cred==='consensus'&&(c.dims||[]).length)return {st:'caution',src:'rule',why:'多源一致命中风险签名，一律进谨慎侧'};
+    if(neg&&!pos)return {st:'caution',src:'rule',why:'标题含风险表述'};
+    if(pos&&!neg)return {st:'support',src:'rule',why:'标题含正向表述'};
+    return {st:'neutral',src:'rule',why:''};
+  };
+  const sides={support:[],caution:[],neutral:[]};
+  clues.forEach((c,idx)=>{const s=stanceOf(idx,c);sides[s.st].push({c:c,s:s});});
+  const cond=['站点：'+(obj.site||'未指定'),'阶段：'+(obj.stage||'未指定'),'类目：'+(obj.cat||'未指定'),'价格带：未填写 · 可追问补充'];
+  const item=o=>{
+    const c=o.c;
+    const cr=LIVE_CRED[c.cred]||LIVE_CRED.single;
+    return '<div class="vs-item"><b>'+escLive(c.title)+'</b>'+
+      '<span class="src">'+escLive(LIVE_TYPE[c.type]||'经验帖')+' · 👍 '+(c.voteUp||0)+' · '+escLive(c.author)+' · '+cr[0]+
+      (c.url?' · <a class="src" href="'+escLive(c.url)+'" target="_blank">原文 ›</a>':'')+'</span>'+
+      (o.s.why?'<div class="src" style="color:var(--blue)">分侧依据（'+(o.s.src==='ai'?'AI 归因':'规则兜底')+'）：'+escLive(o.s.why)+(o.s.src==='ai'?'<span class="ai-badge">AI 生成 · 需人工核验</span>':'')+'</div>':'')+
+      '<div class="cond">'+cond.map(t=>'<span>'+escLive(t)+'</span>').join('')+'</div></div>';
+  };
+  const empty='<div style="font-size:11px;color:var(--ink3);padding:10px 2px">本批未命中该侧线索 · 已列入待验证清单</div>';
+  const aiUsed=!!(pack.ai&&pack.ai.stances&&pack.ai.stances.length);
+  body.innerHTML=
+    '<div class="demo-banner" style="background:#F0F6FE;border-color:#CBE0FA"><i style="background:var(--blue)"></i><div><b>来自 live 真实检索</b> · 正反两侧按<b>立场</b>分侧（'+(aiUsed?'AI 归因 · 知乎直答<span class="ai-badge">AI 生成 · 需人工核验</span>':'规则兜底')+'），不按可信度 / 点赞数 · 不下单一结论</div></div>'+
+    '<div class="sec-h" style="margin-top:6px"><h3>社区经验中的两种声音</h3><span>正反并列 · 来自本批真实线索</span></div>'+
+    '<div class="vs-wrap">'+
+      '<div class="vs-side for"><div class="tag">支持继续调研<small>'+sides.support.length+' 条线索</small></div><div class="list">'+(sides.support.length?sides.support.slice(0,3).map(item).join(''):empty)+'</div></div>'+
+      '<div class="vs-side against"><div class="tag">提醒谨慎<small>'+sides.caution.length+' 条线索</small></div><div class="list">'+(sides.caution.length?sides.caution.slice(0,3).map(item).join(''):empty)+'</div></div>'+
+    '</div>'+
+    '<div class="sec-h"><h3>中立 / 未表态<small style="font-weight:400;color:var(--ink3);font-size:10px;margin-left:6px">判不出立场，不进任何一侧，避免硬凑正反</small></h3><span>'+sides.neutral.length+' 条</span></div>'+
+    '<div class="list">'+(sides.neutral.length?sides.neutral.slice(0,4).map(item).join(''):'<div style="font-size:11px;color:var(--ink3);padding:4px 2px">本批线索均有明确立场</div>')+'</div>'+
+    '<div class="sec-h"><h3>分歧归因</h3><span>谁在什么条件下得出这个结论</span></div>'+
+    '<div class="divide-note">本批 '+clues.length+' 条线索按立场分为：支持向 '+sides.support.length+' 条 · 谨慎向 '+sides.caution.length+' 条（含全部多源一致风险共识）· 中立 '+sides.neutral.length+' 条。'+
+      '分侧依据'+(aiUsed?'来自 <b>/api/analyze（知乎直答）</b>对每条线索的立场判定<span class="ai-badge">AI 生成 · 需人工核验</span>，规则兜底仅在其不可用时启用':'当前由规则兜底（/api/analyze 未返回或不可用）')+'；作者的价格带、供应链能力等背景条件<b>无法从公开内容完全获得</b>，已逐条标注「未填写 / 未指定」并按「待核验」处理，正式版由动态追问补齐背景变量后归因。分歧判断请对号入座，而不是照搬任何一方：'+
+      '<div class="tags"><span>站点：'+(obj.site||'未指定')+' vs 其他站点</span><span>价格带：公开经验未披露</span><span>运营阶段：'+(obj.stage||'未指定')+'</span><span>信息时效：以各条线索时间为准</span></div>'+
+    '</div>';
+}
+/* 风险卡内「展开其余 n 条」：切换隐藏线索区，不触发卡片折叠 */
+function toggleVmore(btn){
+  const b=btn.previousElementSibling;
+  if(!b||!b.classList.contains('vmore'))return;
+  const open=b.style.display!=='none';
+  b.style.display=open?'none':'';
+  btn.textContent=open?('展开其余 '+b.children.length+' 条 ›'):'收起 ‹';
+}
+/* 8 张风险卡由研判包生成：档位规则（高关注=可追溯事件或 ≥2 位不同作者；待观察=单来源；
+   未覆盖=一条都没有，单列一档）；可信度 强/中/弱/无；文案用通用句式填空，空槽不补「大概/通常」 */
+function realTx(nm,n,na,o){
+  if(!n)return FALLBACK_TX;
+  switch(nm){
+    case '同质化与跟风':return '卖点停留在 '+o.sellW+' 堆叠，公模改款成本接近零，本批 '+n+' 条线索（'+na+' 位作者）指向跟卖 / 复刻';
+    case '合规与知识产权':return (o.cert?o.cat+' 需过平台强制认证（'+o.cert+'，以目标站为准）':'需确认 '+o.cat+' 在目标站的强制认证与合规要求')+'，本批 '+(n?'命中 '+n+' 条':'未命中');
+    case '差异化可防守性':return '本批 '+n+' 条线索（'+na+' 位作者）涉及差异化防守方向；围绕「'+o.sellW+'」能否形成独家壁垒，成本与认证变化需单独核算';
+    case '需求线索强度':return '本批 '+n+' 条线索（'+na+' 位作者）涉及需求与市场讨论；无量化后台数据，强度上限「待观察」';
+    case '差评与退货隐患':return (o.pain||'质量与描述不符')+' 等痛点被反复提及，本批 '+n+' 条（'+na+' 位不同作者）';
+    case '供应链与库存':return '本批 '+n+' 条线索（'+na+' 位作者）涉及货源 / 工厂 / 备货，详见下方线索区';
+    case '生命周期与窗口期':return '本批 '+n+' 条线索（'+na+' 位作者）涉及生命周期 / 窗口期讨论，详见下方线索区';
+    case '信息完整度':return '本批 '+n+' 条线索涉及信息缺口；量化数据仍缺，已列入待验证清单';
+  }
+  return FALLBACK_TX;
+}
+function renderRealRisks(pack){
+  const clues=pack.clues||[];
+  const obj=pack.obj||{};
+  const cat=obj.cat||'目标类目';
+  const sellW=(obj.sell||'').split(/[、,，/;；\s]+/).filter(Boolean)[0]||'规格';
+  const catHit=Object.keys(CAT_PAIN).find(k=>cat.indexOf(k)>=0);
+  const few=pack.status==='few';
+  const rows=DIM_ORDER.map(nm=>{
+    const dc=clues.filter(c=>(c.dims||[]).indexOf(nm)>=0);
+    const na=[...new Set(dc.map(c=>c.author||'匿名'))].length;
+    let lvl,lv;
+    if(!dc.length){lvl='none';lv='未覆盖';}
+    else if(few){lvl='mid';lv='待观察';}   /* 铁律三：1–2 条线索最高只能待观察 */
+    else{const hi=na>=2&&dc.some(c=>c.type==='真实案例');lvl=hi?'hi':'mid';lv=hi?'高关注':'待观察';}
+    let cred;
+    if(!dc.length)cred='无';
+    else if(dc.some(c=>c.cred==='endorsed'||c.cred==='consensus')||na>=2)cred='强';
+    else if(dc.length===1&&(dc[0].voteUp>=100||dc[0].badge))cred='中';
+    else if(dc.length===1)cred='弱';
+    else cred='中';
+    if(few&&cred==='强')cred='中';   /* 少量状态口径：可信度最高只到「中」，不与「待核验」同卡打架 */
+    /* 逐条线索（溯源层）：默认展示前 2 条，其余折叠「展开其余 n 条」，长维度不撑爆 */
+    const clueHtml=c=>{
+      const cr=LIVE_CRED[c.cred]||LIVE_CRED.single;
+      return '<div class="vclue">'+
+        (c.url?'<a class="vt" href="'+escLive(c.url)+'" target="_blank">'+escLive(c.title)+'</a>':'<span class="vt">'+escLive(c.title)+'</span>')+
+        '<span class="vm"><span class="chip '+cr[1]+'">'+cr[0]+'</span> '+escLive(c.author)+(c.badge?' · '+escLive(c.badge):'')+' · 👍 '+(c.voteUp||0)+(c.url?' · <a href="'+escLive(c.url)+'" target="_blank">原文 ›</a>':'')+'</span></div>';
+    };
+    const restC=dc.slice(2);
+    const clueRows=dc.slice(0,2).map(clueHtml).join('')+
+      (restC.length?
+        '<div class="vmore" style="display:none">'+restC.map(clueHtml).join('')+'</div>'+
+        '<div class="vmore-btn" onclick="event.stopPropagation();toggleVmore(this)">展开其余 '+restC.length+' 条 ›</div>':'');
+    /* AI 隐含信号（/api/analyze · 知乎直答）：没有明说但隐含风险的间接表述，归入对应维度卡；
+       quote 经服务端原文 includes 校验，展示「原文 quote → 风险含义（置信度）」并挂 AI 小标 */
+    const aiSigs=((pack.ai&&pack.ai.signals)||[]).filter(g=>g.dim===nm);
+    const aiHtml=aiSigs.length?'<div class="ai-sig">AI 隐含信号识别：'+aiSigs.map(g=>
+      (g.quote?'「'+escLive(g.quote)+'」':'')+'→ '+escLive(g.signal||g.quote)+(g.confidence?'（置信：'+escLive(g.confidence)+'）':'')
+    ).join('；')+'<span class="ai-badge">AI 生成 · 需人工核验</span></div>':'';
+    return {nm:nm,lvl:lvl,lv:lv,n:dc.length,na:na,cred:cred,cluesHtml:clueRows,aiHtml:aiHtml,tx:realTx(nm,dc.length,na,{cat:cat,sellW:sellW,pain:catHit?CAT_PAIN[catHit]:'',cert:catHit?CAT_CERT[catHit]:''})};
+  });
+  document.getElementById('riskPanel').innerHTML=rows.map(r=>
+    '<div class="risk-row" onclick="this.classList.toggle(\'open\')">'+
+      '<div class="head"><span class="nm">'+r.nm+'</span><span class="lvl '+r.lvl+'">'+r.lv+'</span><span class="chev">›</span></div>'+
+      '<div class="body"><div class="tx">'+r.tx+'</div>'+
+        r.aiHtml+
+        (r.n?r.cluesHtml:'')+
+        '<div class="evi">'+(!r.n
+          ?'<span class="chip outline">未覆盖 · 已列入待验证清单</span>'
+          :'<span class="chip outline">本批命中 '+r.n+' 条 · '+r.na+' 位作者</span>'+(few?'<span class="chip orange">线索有限，待核验</span>':'<span class="chip blue">来自真实检索</span>'))+'</div>'+
+        '<div class="evi" style="margin-top:5px"><span class="chip purple">可信度：'+r.cred+'</span><span class="chip outline">档位规则：高关注=可追溯事件或 ≥2 位不同作者指向同一风险</span></div>'+
+      '</div></div>').join('');
+  return rows;
+}
+/* 顶部综合研判句：由当前最高档位 + 覆盖率生成，档位变它就同步变 */
+function verdictFor(pack,rows){
+  if(pack.status==='error')return '检索失败，无法形成研判；请检查额度或网络后重试';
+  if(pack.status==='none')return '本次检索未获得可用线索，暂无法形成研判；建议补充关键词后重搜';
+  const his=rows.filter(r=>r.lvl==='hi');
+  if(his.length)return '「'+his[0].nm+'」风险信号明确（高关注），建议先完成高优先级核验，再决定是否继续投入';
+  if(pack.status==='few')return '本批线索有限，仅能形成待观察判断';
+  const mids=rows.filter(r=>r.lvl==='mid').length;
+  if(!mids)return '本次检索未覆盖主要风险维度，建议补充关键词后重搜';
+  return '本批未出现高关注信号（'+mids+' 个维度待观察）；建议补充检索或进入待验证清单';
+}
+/* 跳 live 时带上表单上下文：产品名 / 类目 / 阶段 / 卖点 */
+function gotoLive(){
+  const p=new URLSearchParams();
+  p.set('obj',(document.getElementById('fName').value||'').trim());
+  p.set('cat',(document.getElementById('fCat').value||''));
+  const st=document.querySelector('#segStage button.on');
+  p.set('stage',st?st.textContent:'');
+  const siteBtn=document.querySelector('#segSite button.on');
+  p.set('site',siteBtn?siteBtn.textContent:'');
+  p.set('sell',(document.getElementById('fSell').value||'').trim());
+  location.href='live.html?'+p.toString();
+}
+/* 恢复演示：一键清空带回包，回到固定演示案例，无残留 */
+function restoreCurated(){
+  localStorage.removeItem('risklens_clues_v1');
+  setDemoState();
+}
+const META_DEMO=document.getElementById('rMeta').innerHTML;   /* 须在 renderLiveClues 之前捕获 */
+const ADFILTER_DEMO=document.getElementById('adFilterBanner')?document.getElementById('adFilterBanner').innerHTML:'';
+const VS_DEMO=document.getElementById('vsBody').innerHTML;
+const PIPE_DEMO={};
+['pipeSum','pipeStep1','pipeStep2','pipeStep3','pipeStep4','pipeStep5'].forEach(id=>{
+  const e=document.getElementById(id);if(e)PIPE_DEMO[id]=e.innerHTML;
+});
+renderLiveClues();
+</script>
+</body>
+</html>

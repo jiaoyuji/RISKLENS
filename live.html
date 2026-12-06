@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live 验证 · 知乎开放能力真实调用</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F3F5F8;--card:#fff;--line:#E8EBF0;--ink:#1F2329;--ink2:#4E5969;--ink3:#86909C;
+  --blue:#056DE8;--blue-l:#EBF3FE;--green:#16A34A;--green-l:#EAF7EF;--orange:#E2780C;--orange-l:#FDF3E7;--red:#D8342C;--red-l:#FCECEB;
+  --purple:#7C4DFF;--purple-l:#F1ECFE;--radius:14px;
+}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--ink);max-width:640px;margin:0 auto;padding:16px 14px 60px}
+.hd{display:flex;align-items:center;gap:10px;padding:8px 2px 14px}
+.hd .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#056DE8,#3B8BFF);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(5,109,232,.28);flex-shrink:0}
+.hd .mark svg{width:16px;height:16px}
+.hd b{font-size:15px;font-weight:700;display:block}
+.hd .tt small{display:block;font-size:9.5px;color:var(--ink3);font-weight:500;letter-spacing:.6px}
+.hd .sp{flex:1}
+.live-badge{background:var(--green-l);color:var(--green);font-size:10px;font-weight:700;padding:4px 9px;border-radius:6px;border:1px solid #C7EAD3;white-space:nowrap}
+.bk{font-size:10.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line2);border-radius:6px;padding:4px 9px;white-space:nowrap;background:#fff}
+.bk:active{opacity:.6}
+.banner{display:flex;align-items:flex-start;gap:6px;background:#F2F4F7;border:1px dashed var(--line2);color:var(--ink3);font-size:10.5px;padding:8px 11px;border-radius:9px;margin-bottom:12px;line-height:1.6}
+.banner i{width:5px;height:5px;border-radius:50%;background:var(--orange);flex-shrink:0;margin-top:6px}
+.banner b{color:var(--ink2);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:11px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.card h3::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--blue)}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;border:1px solid #DDE2EA;border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none;min-width:0}
+input[type=text]:focus{border-color:var(--blue)}
+select{border:1px solid #DDE2EA;border-radius:9px;padding:0 8px;font-size:12px;font-family:inherit;background:#FBFCFD;color:var(--ink2);outline:none}
+button{border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:650;font-family:inherit;cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}
+.btn-p{background:var(--blue);color:#fff}
+.btn-g{background:#F2F4F7;color:var(--ink2);font-weight:550}
+.seg{display:flex;background:#F2F4F7;border-radius:9px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{flex:1;background:transparent;color:var(--ink2);font-size:12px;padding:7px 0;font-weight:550;border-radius:7px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.quota{display:flex;flex-wrap:wrap;gap:6px}
+.quota span{font-size:10.5px;background:#F7F8FA;border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--ink2)}
+.quota span b{color:var(--blue);font-weight:700}
+.meta{font-size:10px;color:var(--ink4);margin-bottom:12px;line-height:1.6}
+.boundary{display:flex;gap:8px;align-items:flex-start;background:#FFF8EC;border:1px solid #F3E3C2;color:#8A6A2F;border-radius:11px;padding:10px 12px;font-size:10.5px;line-height:1.65;margin-bottom:10px}
+.boundary svg{width:13px;height:13px;flex-shrink:0;margin-top:1.5px}
+.boundary b{font-weight:600}
+.res{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:11px 12px;margin-bottom:9px;background:#fff}
+.res.ad{border-left-color:var(--orange);background:#FFFCF8}
+.res .t{font-size:12.5px;font-weight:650;line-height:1.55;margin-bottom:5px;word-break:break-all}
+.res .t a{color:var(--ink);text-decoration:none}
+.res .t a:hover{color:var(--blue)}
+.res .m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10px;color:var(--ink3);margin-bottom:6px;align-items:center}
+.res .m b{color:var(--ink2);font-weight:600}
+.res .sn{font-size:11px;line-height:1.7;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-size:10px;font-weight:600;padding:2.5px 7px;border-radius:6px;line-height:1.5;border:1px solid transparent}
+.tag.auth{background:var(--blue-l);color:var(--blue)}
+.tag.ad{background:var(--orange-l);color:var(--orange);font-weight:700}
+.tag.typ{background:#F2F4F7;color:var(--ink2)}
+.tag.cred-ok{background:var(--green-l);color:var(--green);font-weight:700}
+.tag.cred-wait{background:var(--orange-l);color:var(--orange);font-weight:700}
+.tag.cred-fix{background:var(--blue-l);color:var(--blue);font-weight:700}
+.tag.dim{background:var(--purple-l);color:var(--purple)}
+.res .tg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.preset{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pchip{font-size:10.5px;background:#F7F8FA;border:1px solid var(--line2);color:var(--ink2);border-radius:14px;padding:4px 10px;cursor:pointer;transition:.12s}
+.pchip:hover{background:var(--blue-l);color:var(--blue);border-color:#B3D2F5}
+.pchip:active{transform:scale(.96)}
+.stats{background:#F7F9FD;border:1px solid #E3EAF6;border-radius:10px;padding:9px 12px;font-size:10.5px;line-height:1.75;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.stats b{color:var(--ink)}
+.st-tx{flex:1;min-width:0}
+.st-btns{display:flex;gap:6px;flex-shrink:0}
+.st-btns .btn-g{padding:4px 10px;font-size:10.5px;white-space:nowrap}
+.err{background:var(--red-l);border:1px solid #F5C6C3;color:#9B231C;font-size:11.5px;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.6}
+.empty{text-align:center;color:var(--ink3);font-size:12px;padding:24px 0}
+/* ===== 关键词队列 + 批量检索 ===== */
+.qrow{display:flex;align-items:center;gap:7px;background:#F7F8FA;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-top:6px;font-size:12px}
+.qrow .qkw{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.qrow.run .qkw{color:var(--blue);font-weight:650}
+.qdel{color:var(--ink3);cursor:pointer;padding:0 3px;font-size:14px;line-height:1}
+.qdel:active{opacity:.5}
+.prog{font-size:11px;color:var(--blue);font-weight:600;margin-top:9px;min-height:15px}
+/* ===== 合并结果：结论块 + 维度分区 ===== */
+.conc{background:#F0F6FE;border:1px solid #CBE0FA;border-radius:12px;padding:12px;margin-bottom:10px}
+.conc .cl{font-size:11px;line-height:1.85;color:var(--ink2)}
+.conc .cl b{color:var(--ink)}
+.conc .cv{font-weight:700;color:var(--ink)}
+.conc .chint{font-size:10.5px;color:var(--orange);margin-top:6px;text-align:center;font-weight:600}
+/* 动态追问（规则模板版）：按未覆盖维度给缩圈追问词 */
+.fub{background:#F0F6FE;border:1px solid #CBE0FA;border-radius:10px;padding:9px 11px;margin-bottom:10px}
+.fub .ft{font-size:10.5px;color:var(--ink2);font-weight:650;margin-bottom:6px}
+.fub .chip{display:inline-block;margin:0 6px 4px 0;background:#fff;border:1px solid #CBE0FA;color:var(--blue);font-size:11px;padding:4px 10px;border-radius:999px;cursor:pointer;font-weight:550}
+.fub .chip:active{background:var(--blue);color:#fff}
+/* 追问补搜后的结果反馈条 */
+.fufb{font-size:11px;color:#16A34A;font-weight:650;text-align:center;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:7px 10px;margin:-2px 0 10px}
+.ai-badge{display:inline-block;font-size:9px;font-weight:600;color:#7C3AED;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:4px;padding:0 5px;margin-left:5px;vertical-align:1px;line-height:16px}
+.dsec{background:#fff;border:1px solid var(--line);border-radius:11px;margin-bottom:9px;overflow:hidden}
+.dsec .dh{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+.dsec .dnm{font-size:12.5px;font-weight:700}
+.dsec .dnone{font-size:11px;color:var(--ink3);padding:9px 12px}
+.crow{padding:9px 12px}
+.crow:nth-of-type(2){border-top:none}
+.crow+.crow{border-top:1px solid #F2F4F7}
+.crow .ct{font-size:12px;font-weight:600;line-height:1.5;margin-bottom:4px}
+.crow .ct a{color:var(--ink);text-decoration:none;word-break:break-all}
+.crow .ct a:hover{color:var(--blue)}
+.crow .cm{display:flex;flex-wrap:wrap;gap:5px 9px;font-size:10px;color:var(--ink3);align-items:center}
+button:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L4 6v5c0 4.5 3.2 8.4 8 10 4.8-1.6 8-5.5 8-10V6l-8-3z"/><path d="M12 9v4M12 16h.01"/></svg></div>
+  <div class="tt"><b>Live 验证</b><small>真实调用链路 · 非模拟</small></div>
+  <div class="sp"></div>
+  <div class="live-badge">真实调用</div>
+  <a class="bk" href="index.html">‹ 返回主站</a>
+</div>
+
+<div class="banner"><i></i><div>本页是「选品风险研判助手」的 <b>live 最小链路</b>：现场输入关键词，真实调用知乎开放能力（<b>search zhihu / search global</b>），展示返回的作者、背书、权威等级与摘要。<b>凭证只存服务端，前端不持有 Token</b>；额度消耗以官方 quota 为准，请节制演示。分析层（聚类 / 对立观点 / 证据分级）见主原型。</div></div>
+
+<div class="card">
+  <h3>批量检索</h3>
+  <div class="seg" id="seg">
+    <button class="on" data-s="zhihu">知乎 search</button>
+    <button data-s="global">全网 search</button>
+  </div>
+  <div class="row">
+    <input type="text" id="q" placeholder="输入关键词，回车加入队列；粘贴多行自动拆分" onkeydown="if(event.key==='Enter')addFromInput()">
+    <button class="btn-p" id="go" onclick="addFromInput()">加入队列</button>
+  </div>
+  <div style="font-size:10px;color:var(--ink3);margin-top:6px">每个词固定取 10 条（知乎接口单次上限）· 同一关键词重复检索走服务端缓存，不重复扣额度</div>
+  <div style="font-size:10px;color:var(--orange);font-weight:600;background:#FDF6E7;border:1px solid #F3E3C2;border-radius:8px;padding:6px 9px;margin-top:6px;line-height:1.6">Live 检索实时调用知乎官方接口，受比赛额度与网络限制；若全部失败或额度用尽，回主页面点「跳过检索，直接查看示例报告」即可查看完整效果（示例报告基于真实采集线索）。</div>
+  <div id="queue"></div>
+  <div id="prog"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn-p" id="batchBtn" onclick="runBatch(false)" style="flex:1;background:var(--green)">开始批量检索</button>
+    <button class="btn-g" id="cancelBtn" onclick="cancelBatch()" style="display:none">取消</button>
+    <button class="btn-g" id="retryBtn" onclick="runBatch(true)" style="display:none">只重跑失败/无结果的词</button>
+  </div>
+  <div class="preset" id="presets">
+    <span class="pchip" onclick="addKw('加湿器 发霉 清洗')">加湿器 发霉 清洗</span>
+    <span class="pchip" onclick="addKw('迷你加湿器 噪音 虚标')">迷你加湿器 噪音 虚标</span>
+    <span class="pchip" onclick="addKw('加湿器 退货 踩坑')">加湿器 退货 踩坑</span>
+    <span class="pchip" onclick="addKw('加湿器 UL 998 认证')">加湿器 UL 998 认证</span>
+    <span class="pchip" onclick="addKw('亚马逊 小家电 专利 投诉')">亚马逊 小家电 专利 投诉</span>
+    <span class="pchip" onclick="addKw('小容量加湿器 有没有市场')">小容量加湿器 有没有市场</span>
+  </div>
+</div>
+
+<div class="card">
+  <h3>当日额度（官方 quota）</h3>
+  <div class="quota" id="quota"><span>点击查询</span></div>
+  <div style="margin-top:9px"><button class="btn-g" onclick="loadQuota()">查询额度</button></div>
+</div>
+
+<div id="errBox"></div>
+<div id="result">
+  <div class="empty">输入关键词，点击「检索」查看真实返回结果</div>
+</div>
+<div class="boundary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><div><b>边界说明：</b>返回为摘要字段（ContentText），<b>非全文</b>；「疑似推广」标记与三层标签均为<b>本地规则启发式演示</b>，正式版由引流过滤与分析层处理；本页结果<b>不构成备货、投资或合规的最终结论</b>，以官方与专业机构为准。</div></div>
+<div class="meta">标签规则（与主原型口径一致）：<b>机构背书</b> = 机构/官方认证且权威等级 ≥3；<b>多源一致</b> = 本批结果中 <b>≥2 位不同作者</b>命中同一具体风险签名（被跟卖 / 公模复刻 / 专利投诉下架 / 官方召回 / 发霉清洗 / 噪音虚标 / 认证门槛），同一作者多篇只算一次；<b>单来源待核验</b> = 仅本条命中，自动降级；<b>已修正</b> = 文本含纠错语义；<b>低相关</b> = 官方 RankingScore &lt; 0.75，不计入多源判定。推广判定：强信号（私信/课程/源头厂家等）单条即判，弱信号（抗菌/专利材料带货话术）同批 ≥2 条才判；正常供应链讨论（代工/批发）不计入。</div>
+
+<script>
+let scope='zhihu';
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
+  scope=b.dataset.s;
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
+});
+/* ===== 推广判定：两级信号 =====
+   强信号单条即判；弱信号（抗菌/专利材料带货话术，正经供应链讨论如
+   "代工/批发"已移出，避免误伤）需同批 ≥2 条命中才判。
+   带货文特征：文章 + 0 赞 + 推荐/榜单/评测类标题，单条即判。 */
+const AD_HARD=/私信|加我微信|扫码|课程|训练营|源头厂家|源头工厂|点击下方|抢购|限时/;
+const AD_SOFT=/抗菌技术|抗菌材料|专利材料|给大家介绍|给大家选择|给大家推荐/;
+function adInfo(it){
+  const t=(it.Title||'')+(it.ContentText||'');
+  if(AD_HARD.test(t)) return {ad:true,soft:false};
+  if(it.ContentType==='Article' && !(it.VoteUpCount>0) && /推荐|红黑榜|必买|种草|评测|测评|榜单/.test(it.Title||'')) return {ad:true,soft:false};
+  if(AD_SOFT.test(t)) return {ad:false,soft:true};
+  return {ad:false,soft:false};
+}
+/* 相关度门槛：官方 RankingScore < 0.75 标「低相关 · 参考」，不计入多源判定 */
+function lowQ(it){ return typeof it.RankingScore==='number' && it.RankingScore<0.75; }
+/* 多源判定：按「不同作者」去重计数 —— ≥2 位不同作者命中同一签名才算多源一致，
+   同一作者多篇只算一次，推广与低相关不计入 */
+function sigCountsOf(items,flags,softOn){
+  const m={};
+  items.forEach((it,i)=>{
+    const ad=flags?(flags[i].ad||(flags[i].soft&&softOn)):false;
+    if(ad||lowQ(it))return;
+    const a=it.AuthorName||'匿名';
+    sigsOf(it).forEach(s=>{(m[s]=m[s]||{})[a]=1;});
+  });
+  const r={};
+  Object.keys(m).forEach(k=>r[k]=Object.keys(m[k]).length);
+  return r;
+}
+/* ===== 线索分层规则（与主原型 index 口径一致，本地启发式演示）===== */
+/* 类型：机构背书优先，其次看文本特征 */
+const TYPE_PAT={
+  case:/实测|亲测|踩坑|翻车|案例|经历|复盘|被跟卖|被投诉|下架过|召回|亲历/,
+  opinion:/我认为|我觉得|在我看来|观点|看法|是不是|值不值|没必要|不建议|千万别|智商税/
+};
+function typeOf(it){
+  if(/机构|官方/.test(it.AuthorBadgeText||'')) return '机构科普';
+  const t=(it.Title||'')+(it.ContentText||'');
+  if(TYPE_PAT.case.test(t)) return '真实案例';
+  if(TYPE_PAT.opinion.test(t)) return '个人观点';
+  return '经验帖';
+}
+/* 风险维度：与主原型报告 8 维度同名对齐，检索标签可直接挂到对应风险卡 */
+const DIM_PAT={
+  '同质化与跟风':/跟卖|同款|公模|复刻|山寨|抄袭|跟款/,
+  '合规与知识产权':/认证|FCC|UL ?998|UL\/ETL|ETL|Prop ?65|专利|商标|侵权|投诉|下架|召回|合规|CPSC|EPA/,
+  '差异化可防守性':/可拆洗|无雾|冷蒸发|差异化|防守|改款|升级方向/,
+  '需求线索强度':/需求|场景|有没有市场|值不值|蓝海|销量|卖得动|好卖/,
+  '差评与退货隐患':/差评|退货|退款|发霉|霉菌|抗菌|噪音|虚标|故障|耐用|清洗困难|质量差|出水雾|水垢/,
+  '供应链与库存':/货源|工厂|起订量|MOQ|账期|模具|开模|交期|物流|头程|备货/,
+  '生命周期与窗口期':/过时|淘汰|衰退|替代|窗口期|风口|过气|新品类|趋势|下沉/
+};
+function dimsOf(it){
+  const t=(it.Title||'')+(it.ContentText||'');
+  return Object.keys(DIM_PAT).filter(k=>DIM_PAT[k].test(t));
+}
+/* 可信度：以"具体风险签名"做本批多源判定（同一签名 ≥2 条命中才算多源一致），
+   避免宽泛主题词导致"满屏共识"；含纠错语义标"已修正" */
+const CORR_PAT=/辟谣|纠正|更正|误传|并非如此|并不是|别再信|张冠李戴|以讹传讹/;
+const SIG_PAT={
+  '被跟卖':/跟卖|跟款/,
+  '公模复刻':/公模|复刻|同款/,
+  '专利投诉下架':/专利.{0,12}(投诉|侵权)|侵权.{0,12}下架|投诉.{0,12}下架/,
+  '官方召回':/召回/,
+  '发霉清洗':/发霉|霉菌|滋生/,
+  '噪音虚标':/噪音|虚标|分贝|dB/i,
+  '认证门槛':/UL ?998|UL\/ETL|FCC|ETL|Prop ?65|强制认证|认证(要求|门槛|费用)/
+};
+function sigsOf(it){
+  const t=(it.Title||'')+(it.ContentText||'');
+  return Object.keys(SIG_PAT).filter(k=>SIG_PAT[k].test(t));
+}
+function credOf(it,sigCounts){
+  const t=(it.Title||'')+(it.ContentText||'');
+  if(CORR_PAT.test(t)) return ['已修正','cred-fix'];
+  // 机构/官方认证且权威等级 ≥3：与主原型口径一致，直接给机构背书，不降级
+  if(/机构|官方/.test(it.AuthorBadgeText||'') && Number(it.AuthorityLevel||0)>=3) return ['机构背书','cred-ok'];
+  const ss=sigsOf(it);
+  if(ss.some(s=>(sigCounts[s]||0)>=2)) return ['多源一致','cred-ok'];
+  return ['单来源待核验','cred-wait'];
+}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmtTime(t){if(!t)return'';const d=new Date(t*1000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+
+/* ===== 关键词队列 ===== */
+const kws=[];   // {kw,status:'wait'|'run'|'ok'|'empty'|'fail',items}
+const QSTXT={wait:['待检索','background:#F2F4F7;color:var(--ink3);font-weight:500'],run:['检索中','background:var(--blue-l);color:var(--blue)'],ok:['','background:var(--green-l);color:var(--green)'],empty:['无可用','background:var(--orange-l);color:var(--orange)'],fail:['失败','background:var(--red-l);color:var(--red)']};
+function renderQueue(){
+  document.getElementById('queue').innerHTML=kws.map((k,i)=>{
+    const [t,sty]=QSTXT[k.status];
+    const label=k.status==='ok'?('成功 '+(k.items?k.items.length:0)+' 条'):t;
+    return '<div class="qrow '+(k.status==='run'?'run':'')+'"><span class="qkw">'+esc(k.kw)+'</span>'+
+      '<span class="tag" style="'+sty+'">'+label+'</span>'+
+      '<span class="qdel" onclick="delKw('+i+')">×</span></div>';
+  }).join('');
+  syncBatchUI();
+}
+function syncBatchUI(){
+  document.getElementById('batchBtn').style.display=batchRunning?'none':'';
+  document.getElementById('cancelBtn').style.display=batchRunning?'':'none';
+  document.getElementById('retryBtn').style.display=(!batchRunning&&kws.some(k=>k.status==='fail'||k.status==='empty'))?'':'none';
+}
+function addKw(kw){
+  kw=(kw||'').trim();
+  if(!kw)return;
+  if(kws.some(k=>k.kw===kw))return;
+  kws.push({kw:kw,status:'wait',items:null});
+  renderQueue();
+}
+function addFromInput(){
+  const el=document.getElementById('q');
+  el.value.split(/\n+/).map(s=>s.trim()).filter(Boolean).forEach(addKw);
+  el.value='';
+}
+function delKw(i){if(batchRunning&&kws[i].status==='run')return;kws.splice(i,1);renderQueue();}
+/* 粘贴多行自动拆分成多个关键词 */
+document.getElementById('q').addEventListener('paste',e=>{
+  const t=(e.clipboardData||window.clipboardData).getData('text')||'';
+  if(t.indexOf('\n')>=0){
+    e.preventDefault();
+    t.split(/\n+/).map(s=>s.trim()).filter(Boolean).forEach(addKw);
+  }
+});
+/* ===== 批量检索引擎：顺序执行，单词失败不阻塞，可随时取消 ===== */
+let batchRunning=false,batchCancel=false,autoSearched=false,aiRunning=false,aiNote='';
+function setProg(t){document.getElementById('prog').textContent=t||'';}
+function cancelBatch(){batchCancel=true;}
+async function runBatch(onlyRetry,idxs){
+  if(batchRunning)return;
+  let targets=kws.map((k,i)=>({k:k,i:i}));
+  if(idxs)targets=targets.filter(o=>idxs.indexOf(o.i)>=0);
+  else if(onlyRetry)targets=targets.filter(o=>o.k.status==='fail'||o.k.status==='empty');
+  if(!targets.length){setProg(onlyRetry?'没有需要重跑的词':'请先添加关键词到队列');setTimeout(()=>setProg(''),1600);return;}
+  batchRunning=true;batchCancel=false;
+  syncBatchUI();
+  document.getElementById('errBox').innerHTML='';
+  let done=0;
+  for(let ti=0;ti<targets.length;ti++){
+    if(batchCancel)break;
+    const k=targets[ti].k;
+    k.status='run';renderQueue();
+    setProg('正在检索第 '+(done+1)+'/'+targets.length+' 个词 · '+k.kw);
+    try{
+      const r=await fetch('/api/search?q='+encodeURIComponent(k.kw)+'&scope='+scope+'&count=10');
+      const j=await r.json();
+      if(!j.ok) throw new Error(j.error||'调用失败');
+      k.items=(j.data&&j.data.Data&&j.data.Data.Items)||[];
+      k.status=k.items.length?'ok':'empty';
+    }catch(e){k.status='fail';k.err=e.message;}
+    done++;
+    renderQueue();
+  }
+  batchRunning=false;
+  setProg(batchCancel?('已取消，完成 '+done+'/'+targets.length+' 个词'):'');
+  syncBatchUI();
+  renderMerged();
+  if(!batchCancel){
+    const conc=document.querySelector('.conc');
+    if(conc)conc.scrollIntoView({behavior:'smooth',block:'start'});
+    runAnalyze();   /* 批次结束后自动做 AI 归因（直答），结果写进研判包随带回生效 */
+  }
+}
+/* AI 归因分析（/api/analyze → 知乎直答）：观点立场分侧 + 隐含风险信号识别。
+   失败不阻塞任何功能，观点页会自动退回规则兜底分侧 */
+async function runAnalyze(){
+  const pack=window.__pack;
+  if(!pack||!pack.clues||!pack.clues.length||aiRunning)return;
+  aiRunning=true;
+  setAINote('AI 归因分析中…（观点立场分侧 + 隐含风险信号识别 · 知乎直答）');
+  try{
+    const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({obj:pack.obj,clues:pack.clues})});
+    const j=await r.json();
+    if(j.ok&&j.data){
+      pack.ai=j.data;
+      const st=j.data.stances||[],sg=j.data.signals||[];
+      setAINote('AI 归因完成：立场分侧 '+st.length+' 条（支持 '+st.filter(s=>s.stance==='support').length+' · 谨慎 '+st.filter(s=>s.stance==='caution').length+' · 中立 '+st.filter(s=>s.stance==='neutral').length+'）· 隐含信号 '+sg.length+' 条，将随包带回报告页<span class="ai-badge">AI 生成 · 需人工核验</span>');
+    }else{
+      setAINote('AI 归因暂不可用，已用规则兜底（不影响结论）');
+    }
+  }catch(e){
+    setAINote('AI 归因暂不可用，已用规则兜底（不影响结论）');
+  }
+  aiRunning=false;
+}
+function setAINote(t){
+  aiNote=t;
+  let n=document.getElementById('aiNote');
+  if(!n){
+    const conc=document.querySelector('.conc');   /* 归因晚于批次渲染时补建，否则状态不可见 */
+    if(!conc)return;
+    n=document.createElement('div');
+    n.className='cl';n.id='aiNote';
+    n.style.color='var(--blue)';n.style.fontWeight='600';
+    conc.appendChild(n);
+  }
+  n.innerHTML=t;   /* 允许内嵌 AI 小标等行内 HTML */
+}
+/* 追问模板共用的维度序与类目词表（模块级，renderMerged 内另有同名局部常量，互不冲突） */
+const DIM_ORDER=['同质化与跟风','合规与知识产权','差异化可防守性','需求线索强度','差评与退货隐患','供应链与库存','生命周期与窗口期','信息完整度'];
+const CAT_KW_MAP={'小家电':{pain:'发霉 噪音',cert:'UL ETL'},'3C':{pain:'发热 断连',cert:'FCC CE'},'宠物':{pain:'卡粮 异味',cert:'FDA 材质'},'纺织':{pain:'缩水 掉色',cert:'阻燃 色牢度'},'美妆':{pain:'过敏 刺激',cert:'FDA 备案'}};
+let lastItems=[];
+/* 动态追问（规则模板版）：Demo 用确定性模板呈现「AI 逐轮缩圈」的交互形态，
+   正式版由直答 Agent 按对话上下文生成追问词；此处明标规则生成，不冒充大模型。
+   两个词 = 一个线索较弱维度词 + 一个价位段/站点词（最有价值的缩圈角度） */
+function followupWords(kept){
+  const obj=(window.__ctx&&window.__ctx.name)||'';
+  if(!obj)return[];
+  const cat=(window.__ctx&&window.__ctx.cat)||'';
+  const site=(window.__ctx&&window.__ctx.site)||'';
+  const hitK=Object.keys(CAT_KW_MAP).find(k=>cat.indexOf(k)>=0);
+  const cw=hitK?CAT_KW_MAP[hitK]:{pain:'退货 差评',cert:'认证'};
+  const cnt={};
+  DIM_ORDER.forEach(d=>cnt[d]=0);
+  kept.forEach(it=>dimsOf(it).forEach(d=>{if(cnt[d]!=null)cnt[d]++;}));
+  const TPL={
+    '差评与退货隐患':[obj+' '+cw.pain+' 吐槽',obj+' 退货 差评'],
+    '同质化与跟风':[obj+' 同款 对比',obj+' 公模 跟卖'],
+    '需求线索强度':[obj+' 值不值得买',obj+' 推荐 入门'],
+    '合规与知识产权':[obj+' 认证 '+cw.cert,obj+' 侵权 专利'],
+    '差异化可防守性':[obj+' 改良 升级',obj+' 智商税'],
+    '供应链与库存':[obj+' 工厂 货源',obj+' 1688 代工'],
+    '生命周期与窗口期':[obj+' 过时 趋势',obj+' 新技术 替代'],
+    '信息完整度':[obj+' 踩坑 经历',obj+' 避坑 指南']
+  };
+  const have=kws.map(k=>k.kw),out=[];
+  const pri=['差评与退货隐患','同质化与跟风','需求线索强度','合规与知识产权','供应链与库存','生命周期与窗口期','差异化可防守性','信息完整度'];
+  /* 维度词：优先未覆盖维度，不足时退而取已覆盖维度（所以文案写「线索较弱」不写「未覆盖」） */
+  for(let round=0;round<2&&out.length<1;round++){
+    for(let i=0;i<pri.length&&out.length<1;i++){
+      if(round===0&&cnt[pri[i]]!==0)continue;
+      (TPL[pri[i]]||[]).forEach(w=>{if(out.length<1&&have.indexOf(w)<0)out.push(w);});
+    }
+  }
+  /* 价位段 / 站点词：站点已知用站点，否则用价位段对比 */
+  const rc=[site?(obj+' '+site+' 合规 专利'):null,obj+' 入门款 平价 差评',obj+' 高端款 缺点'];
+  for(let i=0;i<rc.length&&out.length<2;i++){
+    const w=rc[i];
+    if(w&&have.indexOf(w)<0&&out.indexOf(w)<0)out.push(w);
+  }
+  return out.slice(0,2);
+}
+/* 点追问词：入队并立即单独检索该词，结果并入本批重新出结论；完成后在结论区给反馈 */
+async function askFollowup(el){
+  if(batchRunning)return;
+  const w=el.textContent.replace(/ ›$/,'').trim();
+  if(!w)return;
+  el.style.opacity='.5';el.style.pointerEvents='none';
+  kws.push({kw:w,status:'wait',items:null});
+  renderQueue();
+  await runBatch(false,[kws.length-1]);
+  const usable=(window.__pack&&window.__pack.steps)?window.__pack.steps.usable:0;
+  const concEl=document.querySelector('.conc');
+  if(concEl){
+    const fb=document.createElement('div');
+    fb.className='fufb';
+    fb.textContent='已并入「'+w+'」，本批现 '+usable+' 条可用';
+    concEl.parentNode.insertBefore(fb,concEl.nextSibling);
+    fb.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+function renderMerged(){
+  const box=document.getElementById('result');box.innerHTML='';
+  const raw=kws.reduce((n,k)=>n+((k.items&&k.items.length)||0),0);
+  if(!kws.length||!raw){box.innerHTML='<div class="empty">队列暂无结果，点击「开始批量检索」运行</div>';window.__pack=null;return;}
+  /* 清洗管线 1：同链接 / 同标题去重 */
+  const seenUrl={},seenTitle={};
+  const merged=[];
+  kws.forEach(k=>(k.items||[]).forEach(it=>{
+    const u=(it.Url||'').trim();
+    const t=((it.Title||'').replace(/[\s　]+/g,'')||'').toLowerCase();
+    if(u){if(seenUrl[u])return;seenUrl[u]=1;}
+    if(t){if(seenTitle[t])return;seenTitle[t]=1;}
+    it._kw=k.kw;
+    merged.push(it);
+  }));
+  const dedup=merged.length;
+  /* 清洗管线 2：剔硬广 / 软广（软广同批 ≥2 条才判）；3：剔低相关（相关度低且未命中任何维度） */
+  const flags=merged.map(adInfo);
+  const softN=flags.filter(f=>f.soft).length;
+  const softOn=softN>=2;
+  const sigCounts=sigCountsOf(merged,flags,softOn);
+  let adN=0,lowN=0;
+  const kept=[];
+  merged.forEach((it,i)=>{
+    const ad=flags[i].ad||(flags[i].soft&&softOn);
+    if(ad){adN++;return;}
+    if(lowQ(it)&&dimsOf(it).length===0){lowN++;return;}
+    kept.push(it);
+  });
+  lastItems=kept;
+  const usable=kept.length,removed=raw-dedup+adN+lowN;
+  let status;
+  if(kws.length&&kws.every(k=>k.status==='fail'))status='error';
+  else if(usable>=3)status='ok';
+  else if(usable>=1)status='few';
+  else status='none';
+  /* 三行结论 + 能不能用 */
+  const okN=kws.filter(k=>k.status==='ok').length;
+  const failN=kws.filter(k=>k.status==='fail').length;
+  const emptyN=kws.filter(k=>k.status==='empty').length;
+  let verdictLine;
+  if(status==='error')verdictLine='检索失败，未获取到公开经验（额度或网络原因）';
+  else if(usable>=3)verdictLine='本批可用 '+usable+' 条，可支撑研判';
+  else if(usable>=1)verdictLine='本批可用不足，仅能支撑待观察，不足以支撑高关注结论';
+  else verdictLine='本批无可用线索';
+  const conc=document.createElement('div');
+  conc.className='conc';
+  conc.innerHTML=
+    '<div class="cl">搜了 <b>'+kws.length+'</b> 个词，成功 <b>'+okN+'</b> 个'+(failN?' · 失败 <b>'+failN+'</b> 个':'')+(emptyN?' · 无结果 '+emptyN+' 个':'')+'</div>'+
+    '<div class="cl">原始 <b>'+raw+'</b> 条 → 去重后 <b>'+dedup+'</b> → 剔除广告 / 低相关 <b>'+removed+'</b> → 可用 <b>'+usable+'</b> 条</div>'+
+    '<div class="cl cv">结论：'+verdictLine+'</div>'+
+    '<button class="btn-p" id="ho" style="width:100%;margin-top:9px;background:var(--green)" onclick="handoff()">把这次检索结果带回主页面 ›</button>'+
+    (usable>=1?'':'<div class="chint">'+(status==='error'?'检索失败，带回后主页面会提供重试与恢复演示入口':'本批无可用线索（全为推广 / 低相关），带回后主页面会提示换词重搜')+'</div>')+
+    (kept.length?'<div style="text-align:center;margin-top:7px"><button class="btn-g" id="exp" style="padding:5px 12px;font-size:10.5px" onclick="exportClues()">复制结构化结果</button></div>':'')+
+    (aiNote?'<div class="cl" id="aiNote" style="color:var(--blue);font-weight:600">'+aiNote+'</div>':'');
+  box.appendChild(conc);
+  /* 动态追问（规则模板版）：找出本批未覆盖的高优先维度，给缩圈追问词，点一词即入队补搜 */
+  const fus=followupWords(kept);
+  if(fus.length){
+    const fub=document.createElement('div');
+    fub.className='fub';
+    fub.innerHTML='<div class="ft">追问缩圈 · 本批线索较弱的维度，点一词补搜（规则模板生成）</div>'+
+      fus.map(w=>'<span class="chip" onclick="askFollowup(this)">'+esc(w)+' ›</span>').join('');
+    box.insertBefore(fub,conc.nextSibling);
+  }
+  /* 按 8 个维度分区展示：命中 n 条 / 未覆盖，一眼看出数据缺不缺 */
+  const DIM_ORDER=['同质化与跟风','合规与知识产权','差异化可防守性','需求线索强度','差评与退货隐患','供应链与库存','生命周期与窗口期','信息完整度'];
+  DIM_ORDER.forEach(dm=>{
+    const list=kept.filter(it=>dimsOf(it).indexOf(dm)>=0);
+    const sec=document.createElement('div');
+    sec.className='dsec';
+    sec.innerHTML='<div class="dh"><span class="dnm">'+dm+'</span>'+
+      (list.length?'<span class="tag dim">命中 '+list.length+' 条</span>':'<span class="tag" style="background:#F2F4F7;color:var(--ink3);font-weight:500">未覆盖</span>')+'</div>'+
+      (list.length?list.map(it=>{
+        const ty=typeOf(it);
+        const cd=credOf(it,sigCounts);
+        return '<div class="crow"><div class="ct"><a href="'+esc(it.Url)+'" target="_blank">'+esc(it.Title)+'</a></div>'+
+          '<div class="cm"><span class="tag typ">'+ty+'</span><span class="tag '+cd[1]+'">'+cd[0]+'</span>'+
+          '<span>作者 '+esc(it.AuthorName||'匿名')+' · 👍 '+(it.VoteUpCount??0)+'</span>'+
+          '<span style="color:var(--ink3)">来自「'+esc(it._kw)+'」</span></div></div>';
+      }).join(''):'<div class="dnone">本批未命中该维度，不代表无此风险</div>');
+    box.appendChild(sec);
+  });
+  /* 带回主原型的研判包 v2：主页面只认这个包 */
+  window.__pack={v:2,ts:Date.now(),scope:scope,
+    obj:window.__ctx||null,
+    kws:kws.map(k=>k.kw),
+    steps:{raw:raw,dedup:dedup,removed:removed,usable:usable},
+    status:status,
+    clues:cluesOf(kept),
+    sigCounts:sigCounts};
+}
+/* 结构化结果导出：前端 ↔ 分析层的数据契约（Clue 数组） */
+function cluesOf(items){
+  const flags=items.map(adInfo);
+  const softOn=flags.filter(f=>f.soft).length>=2;
+  const sigCounts=sigCountsOf(items,flags,softOn);
+  return items.map((it,i)=>({
+    url:it.Url,title:it.Title,author:it.AuthorName||'匿名',
+    badge:it.AuthorBadgeText||'',authority:it.AuthorityLevel,
+    contentType:it.ContentType==='Article'?'article':'qa',
+    voteUp:it.VoteUpCount||0,commentCount:it.CommentCount||0,
+    createTime:it.CreateTime||null,contentText:(it.ContentText||'').slice(0,300),
+    scope:scope,type:typeOf(it),dims:dimsOf(it),
+    cred:(()=>{const c=credOf(it,sigCounts)[0];return c==='多源一致'?'consensus':c==='机构背书'?'endorsed':c==='已修正'?'corrected':'single';})(),
+    isAd:flags[i].ad||(flags[i].soft&&softOn)
+  }));
+}
+/* 带回主原型：ok / few 带线索；none（0 可用）带空包让主页面提示换词重搜，error 带失败态；
+   全部失败或异常时主页面本来就有对应展示逻辑，不许静默丢弃 */
+function handoff(){
+  const btn=document.getElementById('ho');
+  const pack=window.__pack;
+  if(!pack||!pack.steps){
+    if(btn){btn.textContent='请先运行一次检索';setTimeout(()=>{btn.textContent='把这次检索结果带回主页面 ›';},1400);}
+    return;
+  }
+  localStorage.setItem('risklens_clues_v1',JSON.stringify(pack));
+  btn.textContent='已带回 ✓';
+  setTimeout(()=>{location.href='index.html#live';},500);
+}
+async function exportClues(){
+  const btn=document.getElementById('exp');
+  if(!lastItems.length){if(btn)btn.textContent='暂无结果';setTimeout(()=>{if(btn)btn.textContent='复制结构化结果';},1200);return;}
+  try{
+    await navigator.clipboard.writeText(JSON.stringify(cluesOf(lastItems),null,2));
+    btn.textContent='已复制 ✓';
+  }catch(e){
+    const ta=document.createElement('textarea');ta.value=JSON.stringify(cluesOf(lastItems),null,2);
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    btn.textContent='已复制 ✓';
+  }
+  setTimeout(()=>{if(document.getElementById('exp'))document.getElementById('exp').textContent='复制结构化结果';},1600);
+}
+/* ===== 主原型联动：URL 带入研判对象，自动生成关键词队列并批量检索 =====
+   带参跳转：按类目模板生成 6 个词入队，约 0.7 秒后自动开始批量检索（仅一次）；
+   直接打开本页（无参数）：队列为空，不自动检索，避免无谓消耗额度。 */
+function genKws(obj,cat,sell){
+  /* 类目痛点词表：命中类目 → 专属痛点 + 认证词；未命中 → 兜底四词 */
+  const CAT_KW={
+    '小家电':{pain:'发霉 噪音 虚标',cert:'UL ETL'},
+    '3C':{pain:'发热 兼容性 断连',cert:'FCC CE'},
+    '宠物':{pain:'掉毛 异味 误咬',cert:'FDA 材质'},
+    '纺织':{pain:'缩水 掉色',cert:'材质 色牢度'}
+  };
+  const sellW=(sell||'').split(/[、,，/;；\s]+/).filter(Boolean)[0]||'';
+  const hit=Object.keys(CAT_KW).find(k=>(cat||'').indexOf(k)>=0);
+  if(!hit){
+    const base=[obj+' 差评',obj+' 退货',obj+' 专利 侵权',obj+' 认证'];
+    if(sellW)base.push(obj+' '+sellW);
+    return base;
+  }
+  const c=CAT_KW[hit];
+  const list=[obj+' 退货 踩坑',obj+' 跟卖 同款',obj+' '+c.pain,obj+' 认证 专利 '+c.cert,obj+' 有没有市场 怎么样'];
+  if(sellW)list.push(obj+' '+sellW);
+  return list;
+}
+function initHandoffCtx(){
+  const p=new URLSearchParams(location.search);
+  const obj=(p.get('obj')||'').trim();
+  if(!obj)return;
+  const cat=p.get('cat')||'', stage=p.get('stage')||'', sell=p.get('sell')||'', site=p.get('site')||'';
+  window.__ctx={name:obj,cat:cat,stage:stage,sell:sell,site:site};
+  const list=genKws(obj,cat,sell);
+  list.forEach(addKw);
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML='<h3>当前研判对象 <span class="tag cred-ok" style="margin-left:4px;font-size:9.5px">来自主原型表单</span></h3>'+
+    '<div style="font-size:13px;color:var(--ink);font-weight:650">'+esc(obj)+'</div>'+
+    ((cat||stage||site)?'<div style="font-size:11px;color:var(--ink3);margin-top:3px">'+esc(cat)+(site?' · 站点：'+esc(site):'')+(stage?' · 阶段：'+esc(stage):'')+'</div>':'')+
+    (sell?'<div style="font-size:11px;color:var(--ink2);margin-top:3px">卖点：'+esc(sell)+'</div>':'')+
+    '<div style="font-size:11px;color:#16A34A;margin-top:4px;font-weight:600">已按表单生成 '+list.length+' 个关键词，约 1 秒后开始批量检索・想换角度可编辑队列后重跑</div>';
+  document.querySelector('.banner').after(card);
+  /* 自动批量检索：仅一次。带参 + 队列非空 + 结果区未出结果才触发 */
+  setTimeout(()=>{
+    if(autoSearched||batchRunning)return;
+    if(document.getElementById('result').querySelector('.conc,.dsec'))return;
+    autoSearched=true;
+    if(kws.length)runBatch(false);
+  },700);
+}
+initHandoffCtx();
+async function loadQuota(){
+  const box=document.getElementById('quota');box.innerHTML='<span>查询中…</span>';
+  try{
+    const r=await fetch('/api/quota');const j=await r.json();
+    if(!j.ok) throw new Error(j.error||'查询失败');
+    const list=(j.data&&j.data.Data)||[];
+    box.innerHTML=list.map(a=>'<span>'+esc(a.APIName)+' <b>'+a.RemainingQuota+'</b>/'+a.TotalQuota+'</span>').join('');
+  }catch(e){box.innerHTML='<span style="color:#D8342C">'+esc(e.message)+'</span>';}
+}
+/* 演示快捷方式：打开 /#demo 自动加入一个知乎关键词并批量检索 + 额度查询 */
+if(location.hash==='#demo'){
+  window.addEventListener('load',()=>{
+    loadQuota();
+    addKw('加湿器 发霉 清洗');
+    setTimeout(()=>runBatch(false),400);
+  });
+}
+</script>
+</body>
+</html>
